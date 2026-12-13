@@ -1,0 +1,120 @@
+{{define "forum-home"}}
+<div class="forum-page">
+  <h1>讨论区</h1>
+  <p class="muted" style="margin-top:0">聊插件、评测与整合包之外的一切。</p>
+  {{if .items}}<ul class="forum-board-grid">
+    {{range .items}}<li>
+      <a class="forum-board-card" href="/forum/{{.slug}}">
+        <span class="forum-board-avatar{{if .isOfficial}} official{{end}}" aria-hidden="true">{{.initial}}</span>
+        <span class="forum-board-main">
+          <span class="forum-board-title">{{.name}} {{if .isOfficial}}<span class="tag site">官方</span>{{end}}{{if eq .status "archived"}}<span class="tag">已归档（只能读）</span>{{end}}</span>
+          {{with .description}}<span class="forum-board-desc">{{.}}</span>{{end}}
+          <span class="forum-board-meta"><span>{{.policyLabel}}</span><span>创建于 {{date .createdAt}}</span></span>
+        </span>
+        <span class="forum-board-chevron" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 6 15 12 9 18"/></svg></span>
+      </a>
+    </li>{{end}}
+  </ul>{{else}}<p class="empty">还没有分区。</p>{{end}}
+  <p class="muted" style="margin-top:24px;font-size:13px"><a href="/forum/applications">申请新建分区</a></p>
+</div>
+{{end}}
+
+{{define "forum-board"}}
+<p style="margin-top:0"><a href="/forum">← 返回讨论区</a></p>
+<div class="section-head">
+  <h1 style="margin:0">{{.board.name}}</h1>
+  {{if .board.canPost}}<a href="/forum/new?board={{.board.slug}}" class="button">发帖</a>
+  {{else}}<span class="muted" style="font-size:13px">{{if .authenticated}}{{.board.access.reason}}{{else}}<a href="/onboarding?returnTo=/forum/{{.board.slug}}">登录后发帖</a>{{end}}</span>{{end}}
+</div>
+{{with .board.description}}<p class="muted" style="margin-top:0">{{.}}</p>{{end}}
+<div style="display:flex;gap:8px;margin-bottom:12px">
+  <a class="tag{{if eq .sort "created"}} site{{end}}" href="/forum/{{.board.slug}}">最新发布</a>
+  <a class="tag{{if eq .sort "last_reply"}} site{{end}}" href="/forum/{{.board.slug}}?sort=last_reply">最后回复</a>
+</div>
+{{if .items}}<ul class="item-list">
+  {{range .items}}<li class="item"><div class="item-body">
+    <h3 class="item-title"><a href="/forum/{{.boardSlug}}/{{.postId}}">{{if .isPinned}}📌 {{end}}{{.title}}</a></h3>
+    <div class="list-meta"><span>{{.authorNickname}}</span><span>{{date .createdAt}}</span><span>{{.replyCount}} 条回复</span><span>{{.likeCount}} 赞</span>{{with .lastReplyAt}}<span>最后回复 {{date .}}</span>{{end}}</div>
+  </div></li>{{end}}
+</ul>{{else}}<p class="empty">这个分区还没有帖子。</p>{{end}}
+{{if or .has_previous .has_next}}<nav class="pagination" style="margin-top:16px">
+  {{if .has_previous}}<a href="/forum/{{.board.slug}}?page={{.previous}}&amp;sort={{.sort}}">上一页</a>{{end}}
+  <span class="muted">第 {{.page}} / {{.total_pages}} 页</span>
+  {{if .has_next}}<a href="/forum/{{.board.slug}}?page={{.next}}&amp;sort={{.sort}}">下一页</a>{{end}}
+</nav>{{end}}
+{{end}}
+
+{{define "forum-post"}}
+<div data-forum-post="{{.postId}}">
+  <p style="margin-top:0"><a href="/forum/{{.boardSlug}}">← 返回「{{.boardName}}」</a></p>
+  <article>
+    <h1 style="margin-bottom:8px">{{if .isPinned}}📌 {{end}}{{.title}}</h1>
+    <div class="list-meta" style="margin-bottom:16px">
+      <span>{{.authorNickname}}</span><span>{{date .createdAt}}</span>{{with .editedAt}}<span>编辑于 {{date .}}</span>{{end}}
+      <span data-forum-count>{{.likeCount}} 赞</span><span>{{.replyCount}} 条回复</span>
+    </div>
+    {{if eq .status "deleted"}}<p class="notice">该帖已被作者或管理员删除。</p>
+    {{else}}{{if not .published}}<p class="notice">该帖正在审核中，暂不对外显示。</p>{{end}}
+    {{with .bodyMd}}<div class="markdown-body">{{md .}}</div>{{end}}{{end}}
+  </article>
+  {{if .published}}<div style="margin-top:8px;display:flex;gap:12px;align-items:center">
+    {{if .user}}<button type="button" class="link-btn" data-forum-favorite="{{.folder}}">{{if .folder}}已收藏{{else}}收藏{{end}}</button>
+    <button type="button" class="link-btn muted" data-forum-report="post" data-id="{{.postId}}">举报</button>
+    {{else}}<a class="link-btn" href="/onboarding?returnTo=/forum/{{.boardSlug}}/{{.postId}}">登录后收藏</a>{{end}}
+  </div>{{end}}
+  {{if ne .status "deleted"}}<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px">
+    {{if .published}}{{if .user}}<button type="button" class="button{{if .likedByMe}} tonal{{end}}" aria-pressed="{{.likedByMe}}" data-forum-like="posts" data-id="{{.postId}}">{{if .likedByMe}}已赞{{else}}点赞{{end}}（{{.likeCount}}）</button>
+    {{else}}<a class="button" href="/onboarding?returnTo=/forum/{{.boardSlug}}/{{.postId}}">点赞（{{.likeCount}}）</a>{{end}}{{end}}
+    {{if and .canEdit .bodyMd}}<a class="link-btn" href="/forum/edit/{{.postId}}">编辑</a>{{end}}
+    {{if and .canModerate .published}}<button type="button" class="link-btn muted" data-forum-pin="{{.isPinned}}">{{if .isPinned}}取消置顶{{else}}置顶{{end}}</button>{{end}}
+    {{if .canDelete}}<button type="button" class="link-btn muted" data-forum-delete="posts" data-id="{{.postId}}">删除</button>{{end}}
+  </div>{{end}}
+  <section style="margin-top:24px">
+    <h2 style="font-size:17px">回复（{{.replyCount}}）</h2>
+    {{if eq .status "deleted"}}<p class="muted">该帖已删除，不能再回复。</p>
+    {{else if .published}}
+      {{if not .user}}<p class="muted"><a href="/onboarding?returnTo=/forum/{{.boardSlug}}/{{.postId}}">登录后回复</a></p>
+      {{else if .canReply}}<div style="margin-bottom:16px">{{template "forum-reply-form" ""}}</div>
+      {{else}}<p class="muted">{{.access.reason}}</p>{{end}}
+    {{end}}
+    {{if .replies}}<ul class="item-list">{{range .replies}}{{template "forum-reply" (dict "post" $ "reply" .)}}{{end}}</ul>
+    {{else}}<p class="empty">还没有回复。</p>{{end}}
+  </section>
+  {{if and .user .published}}
+  <dialog data-forum-fav-dialog class="panel">
+    <form data-forum-form="favorite"><h2>收藏到</h2>
+      <label>收藏夹<select name="folderId" required></select></label>
+      <label>新建收藏夹<input type="text" name="folderName" maxlength="40" placeholder="填写名称以新建收藏夹"></label>
+      <button class="button">确定</button> <button type="submit" class="link-btn muted" value="remove" data-forum-unfavorite formnovalidate>取消收藏</button>
+      <button type="button" class="link-btn" data-forum-close>关闭</button>
+    </form>
+  </dialog>
+  <dialog data-forum-report-dialog class="panel">
+    <form data-forum-form="report"><h2>举报</h2>
+      <label>举报原因<select name="reason"><option value="spam">垃圾广告</option><option value="abuse">辱骂或骚扰</option><option value="misinformation">不实信息</option><option value="copyright">侵犯版权</option><option value="other">其他</option></select></label>
+      <label>补充说明<textarea name="detail" rows="4" maxlength="2000" placeholder="请说明具体问题（选填）"></textarea></label>
+      <button class="button">提交举报</button> <button type="button" class="link-btn muted" data-forum-close>取消</button>
+    </form>
+  </dialog>
+  {{end}}
+</div>
+{{end}}
+
+{{define "forum-reply"}}
+{{$post:=.post}}{{with .reply}}
+<li class="item" style="display:block;scroll-margin-top:96px" id="reply-{{.replyId}}"><div class="item-body">
+  <div class="list-meta"><span>{{.authorNickname}}</span><span>{{date .createdAt}}</span>{{if eq .status "deleted"}}<span>已删除</span>{{end}}</div>
+  {{if or (eq .status "deleted") (not .bodyMd)}}<p class="muted" style="margin:6px 0">该回复已被删除。</p>
+  {{else}}<div class="markdown-body" style="margin:6px 0">{{md .bodyMd}}</div>{{end}}
+  {{if .children}}<ul class="item-list" style="margin-top:8px;padding-left:16px">{{range .children}}{{template "forum-reply" (dict "post" $post "reply" .)}}{{end}}</ul>{{end}}
+  {{if and $post.published (eq .status "published") $post.user}}
+  <div style="display:flex;gap:12px;align-items:center;margin-top:4px;flex-wrap:wrap">
+    {{if not .parentId}}<button type="button" class="link-btn" aria-pressed="{{.likedByMe}}" data-forum-like="replies" data-id="{{.replyId}}">{{if .likedByMe}}已赞{{else}}点赞{{end}}（{{.likeCount}}）</button>{{end}}
+    <button type="button" class="link-btn muted" data-forum-report="forum_reply" data-id="{{.replyId}}">举报</button>
+    {{if or $post.canModerate (eq .authorId $post.user)}}<button type="button" class="link-btn muted" data-forum-delete="replies" data-id="{{.replyId}}">删除</button>{{end}}
+    {{if and (not .parentId) $post.canReply}}<button type="button" class="link-btn muted" data-forum-open-reply="{{.replyId}}">回复</button>{{end}}
+  </div>
+  {{if and (not .parentId) $post.canReply}}{{template "forum-reply-form" .replyId}}{{end}}
+  {{end}}
+</div></li>{{end}}
+{{end}}

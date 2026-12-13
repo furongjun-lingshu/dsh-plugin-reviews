@@ -1,0 +1,15 @@
+.directory-fields { display:grid; gap:10px; grid-template-columns:minmax(0,1fr); }
+.directory-fields > label { display:grid; gap:4px; font-size:13px; grid-template-columns:minmax(0,1fr); }
+.directory-row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.directory-row > input:not([type=checkbox]) { flex:1 1 160px; min-width:0; }
+.directory-fields :is(input,select,textarea), .directory-row > * { min-width:0; max-width:100%; }
+.directory-fields :is(input,select,textarea) { width:100%; }
+.directory-fields[hidden], .directory-row[hidden], [data-plugin][hidden] { display:none; }
+.directory-dialog { width:min(480px,92vw); max-height:85dvh; overflow:auto; margin:auto; color:inherit; overflow-wrap:anywhere; }
+.directory-dialog::backdrop { background:rgb(0 0 0 / .4); }
+.directory-dialog h3,.directory-dialog p { margin:0 0 8px; }
+.directory-dialog:not([open]) { display:none; }
+[data-directory-editor] > .panel + .panel { margin-top:var(--space-4); }
+[data-directory-editor] [data-plugin] { overflow-wrap:anywhere; }
+[data-directory-editor] .directory-fields select { max-width:100%; }
+[data-directory-form][data-running], [data-directory-editor]:has([data-running]) { cursor:progress; }

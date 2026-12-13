@@ -1,0 +1,30 @@
+{{define "directory-favorite"}}
+<button type="button" class="button" aria-pressed="{{if .favorited}}true{{else}}false{{end}}" {{if .user}}data-directory-favorite="{{.kind}}" data-target="{{.target}}" data-folder="{{.folder}}"{{else}}data-directory-signin{{end}}>{{if .favorited}}★ 已收藏{{else}}☆ 收藏{{end}}</button>
+{{end}}
+{{define "directory-report"}}<button type="button" class="link-btn" {{if .user}}data-directory-report="{{.kind}}" data-target="{{.target}}"{{else}}data-directory-signin{{end}}>举报</button>{{end}}
+{{define "directory-comments"}}
+<section class="panel comment-section" data-directory-comments="{{.contentId}}" data-user="{{.user}}">
+  <div class="section-head"><h2>评论（{{.comments.total}}）</h2></div>
+  <div data-threads>
+  {{range .comments.items}}
+    <article class="panel" data-comment="{{.commentId}}" id="comment-{{.commentId}}" style="margin-bottom:12px">
+      <div class="muted" style="font-size:13px">{{.authorId}} · {{date .createdAt}}{{if .editedAt}} · 已编辑{{end}}</div>
+      {{if .deletedAt}}<div class="muted">该评论已删除</div>{{else}}
+      <p data-body style="white-space:pre-wrap;overflow-wrap:anywhere">{{.body}}</p>
+      {{if $.user}}<button type="button" class="link-btn" data-comment-action="reply">回复</button>
+        {{if eq $.user .authorId}}<button type="button" class="link-btn" data-comment-action="edit">编辑</button> <button type="button" class="link-btn danger" data-comment-action="delete">删除</button>
+        {{else}}{{template "directory-report" (dict "kind" "comment" "target" .commentId "user" $.user)}}{{end}}
+      {{end}}{{end}}
+      {{if .replyCount}}<div data-replies style="padding-left:16px"></div><button type="button" class="link-btn" data-comment-action="expand" data-page="1">展开回复（{{.replyCount}}）</button>{{end}}
+    </article>
+  {{else}}<p class="muted">还没有评论。</p>{{end}}
+  </div>
+  {{if .comments.has_next}}<div class="pagination"><button type="button" class="button" data-comment-action="previous" disabled>上一页</button><span class="muted" data-page-label>第 1 / {{.comments.total_pages}} 页</span><button type="button" class="button" data-comment-action="next">下一页</button></div>{{end}}
+  {{if .user}}<form method="post" data-directory-form="comment" class="comment-composer">
+    <div data-context hidden><span></span> <button type="reset" class="link-btn">取消</button></div>
+    <label class="composer-label" for="comment-input-{{.contentId}}">发表评论</label>
+    <textarea name="body" id="comment-input-{{.contentId}}" placeholder="说点什么…" rows="4" required maxlength="20000"></textarea>
+    <div class="composer-actions"><button type="submit" class="button primary">提交评论</button><span class="composer-hint">提交后需通过检查才会公开显示。</span></div>
+  </form>{{else}}<p class="muted">登录后可以发表评论。请使用页面顶部的登录入口。</p>{{end}}
+</section>
+{{end}}

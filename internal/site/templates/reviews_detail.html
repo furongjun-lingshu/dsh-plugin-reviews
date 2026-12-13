@@ -1,0 +1,129 @@
+{{define "reviews-hero"}}
+<div class="article-hero" aria-hidden="true">
+  <svg class="article-hero-svg" viewBox="0 0 1200 260" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="reviews-hero" x1="0" y1="0" x2="1" y2="1" gradientTransform="rotate({{.angle}} 0.5 0.5)">
+        <stop offset="0%" stop-color="var(--md-sys-color-primary-container)"/><stop offset="52%" stop-color="var(--md-sys-color-tertiary-container)"/><stop offset="100%" stop-color="var(--md-sys-color-surface-container-high)"/>
+      </linearGradient>
+      <radialGradient id="reviews-glow" cx="{{.glowX}}" cy="{{.glowY}}" r="0.55">
+        <stop offset="0%" stop-color="var(--md-sys-color-primary)" stop-opacity=".5"/><stop offset="100%" stop-color="var(--md-sys-color-primary)" stop-opacity="0"/>
+      </radialGradient>
+      <pattern id="reviews-grid" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M34 0H0V34" fill="none" stroke="var(--md-sys-color-on-primary-container)" stroke-opacity=".12"/></pattern>
+    </defs>
+    <rect width="1200" height="260" fill="url(#reviews-hero)"/><rect width="1200" height="260" fill="url(#reviews-grid)"/><rect width="1200" height="260" fill="url(#reviews-glow)"/>
+    <g fill="none" stroke="var(--md-sys-color-on-primary-container)" stroke-opacity=".22" stroke-width="1.5">
+      <circle cx="{{.cx}}" cy="{{.cy}}" r="{{.r}}"/><circle cx="{{.cx}}" cy="{{.cy}}" r="{{.outer}}" stroke-opacity=".12"/><circle cx="{{.cx}}" cy="{{.cy}}" r="{{.edge}}" stroke-opacity=".07"/>
+      <g transform="translate({{.x}} 0)"><path d="M0 260L360 0" stroke-opacity=".16"/><path d="M44 260L404 0" stroke-opacity=".1"/></g>
+    </g>
+    <rect y="150" width="1200" height="110" fill="var(--md-sys-color-surface-container-high)" opacity=".28"/>
+  </svg>
+</div>
+{{end}}
+
+{{define "reviews-admin"}}
+{{if .admin}}<div class="panel reviews-actions">
+  <h2>管理员操作</h2>
+  <div class="section-head"><h2>可见性</h2><span class="tag">{{if .hidden}}已隐藏{{else if .withdrawn}}已撤回{{else if .unavailable}}未发布{{else}}公开{{end}}</span></div>
+  <details><summary class="button">{{if .hidden}}解除隐藏{{else}}隐藏内容{{end}}</summary>
+    <form data-control="{{if .hidden}}unhide{{else}}hide{{end}}">
+      <label>操作原因<textarea name="reason" rows="3" required></textarea></label>
+      {{if .withdrawn}}<p class="muted">作者已撤回，解除隐藏也不会恢复公开。</p>{{end}}
+      <button type="submit" class="button primary">确认{{if .hidden}}解除隐藏{{else}}隐藏{{end}}</button>
+      <button type="button" class="button" data-cancel>取消</button>
+    </form>
+  </details>
+</div>{{end}}
+{{end}}
+
+{{define "reviews-detail"}}
+<div data-review-detail="{{.reviewId}}" data-control-version="{{.version}}">
+  {{if .unavailable}}
+    <a class="back-link" href="/reviews"><span aria-hidden="true">←</span><span>返回评测列表</span></a>
+    <h1>该评测当前不可查看</h1><p class="muted">{{if .withdrawn}}作者已撤回这篇评测。{{else if .hidden}}这篇评测已被隐藏。{{else}}这篇评测尚未发布。{{end}}</p>
+    {{template "reviews-admin" .}}
+  {{else}}
+  <div class="article-topbar">
+    {{if .pack}}<a class="back-link" href="/packs/{{.item.packId}}?v={{.item.releaseNumber}}"><span aria-hidden="true">←</span><span>返回整合包</span></a>
+    {{else if .item.pluginId}}<a class="back-link" href="/plugins/{{.item.pluginId}}"><span aria-hidden="true">←</span><span>返回插件页</span></a>
+    {{else}}<a class="back-link" href="/reviews">← 返回评测列表</a>{{end}}
+    <div class="article-topbar-actions">
+      {{if not .pack}}<button type="button" data-helpful aria-pressed="{{.vote.helpful}}" {{if not .user}}disabled title="登录后可以表达「有帮助」"{{else}}title="这篇文章对你有帮助吗？"{{end}}><span aria-hidden="true">👍</span> 有帮助 <span class="count-value">{{.vote.count}}</span></button>{{end}}
+      {{template "directory-report" (dict "kind" "review" "target" .reviewId "user" .user)}}
+    </div>
+  </div>
+  {{if .pack}}
+    {{template "reviews-article" .}}
+  {{else}}
+  <div class="article-layout">
+    <aside class="article-rail" data-motion-panel>
+      <section class="panel"><div class="section-head"><h2>修订历史（{{.history.total}}）</h2></div>
+        <ol class="timeline">{{range .history.revisions}}
+          <li class="timeline-item{{if .isCurrentPublished}} current{{end}}">
+            <span class="timeline-dot" aria-hidden="true"></span><span class="timeline-title">第 {{.revisionNumber}} 次提交</span>
+            <span class="timeline-date">{{date .ms}}</span>
+            {{if .isCurrentPublished}}<span class="tag site">当前公开修订</span>{{else if .isSuperseded}}<span class="tag">已被更新的修订取代</span>{{else}}<span class="tag warn">未公开</span>{{end}}
+          </li>
+        {{else}}<li>还没有修订记录。</li>{{end}}</ol>
+      </section>
+    </aside>
+    {{template "reviews-article" .}}
+    <aside class="article-side" data-motion-panel>
+      <div class="panel">
+        <div class="section-head"><h2>版本与时间</h2></div>
+        <dl class="meta-list">
+          <div><dt>被测插件版本</dt><dd>插件 {{.item.pluginLabel}}</dd></div>
+          <div><dt>被测 DSH 版本</dt><dd>DSH {{.item.dshLabel}}</dd></div>
+          <div><dt>首次发布</dt><dd>{{with .item.first}}{{date .}}{{else}}未知{{end}}</dd></div>
+          <div><dt>最近更新</dt><dd>{{with .item.updated}}{{date .}}{{else}}未知{{end}}</dd></div>
+        </dl>
+      </div>
+      {{if .isAuthor}}
+      <div class="panel reviews-actions"><h2>作者操作</h2>
+        <button type="button" class="button primary" data-review-edit>修改评测</button>
+        <details><summary class="button">撤回评测</summary>
+          <form data-control="withdraw">
+            <label>撤回原因（选填）<textarea name="reason" rows="3"></textarea></label>
+            <p class="muted">撤回后读者将无法查看这篇评测。</p>
+            <button type="submit" class="button primary">确认撤回</button><button type="button" class="button" data-cancel>取消</button>
+          </form>
+        </details>
+      </div>{{end}}
+      {{template "reviews-admin" .}}
+    </aside>
+  </div>
+  <p class="muted" style="margin-top:24px;font-size:13px"><a href="/feedback?from={{print "/reviews/" .reviewId}}">这一页有问题？反馈给站方</a></p>
+  {{end}}
+  {{end}}
+</div>
+{{end}}
+
+{{define "reviews-evidence"}}
+{{if or .refs (and .conclusive (not .packId))}}
+<section class="panel reviews-evidence" aria-label="证据链"><h2>证据链</h2>
+  {{if .refs}}<ol class="evidence-list">{{range .refs}}
+  <li><a href="{{.url}}" target="_blank" rel="noreferrer noopener" title="{{.url}}" aria-label="打开证据链接：{{.url}}">点击跳转</a>{{with .note}}<span class="muted">——{{.}}</span>{{end}}</li>
+  {{end}}</ol>{{else}}<p class="muted">这个判定没有附证据链——按规范，有结论的判定应当能复核；缺证据时请按「还说不准」理解。</p>{{end}}
+</section>{{end}}
+{{end}}
+
+{{define "reviews-article"}}
+<article class="article-shell" data-motion-panel {{if .pack}}style="margin-top:12px"{{end}}>
+  {{if .item.cover}}<figure class="article-cover" style="margin:0"><img src="{{.item.cover}}" alt="{{.item.title}} 的封面图" style="width:100%;display:block;border-radius:10px"></figure>{{end}}
+  {{if not .pack}}{{template "reviews-evidence" .item}}{{end}}
+  <div class="article-hero-card">
+    {{template "reviews-hero" .hero}}
+    <header class="article-head">
+      <h1 class="article-title">{{if .pack}}<span class="tag article-source">整合包测评</span>{{else if eq .item.sourceKind "site"}}<span class="tag site article-source">站点评测</span>{{else}}<span class="tag article-source">社区评测</span>{{end}}{{.item.title}}</h1>
+      <div class="article-meta">
+        {{if .pack}}<a class="back-link" href="/packs/{{.item.packId}}?v={{.item.releaseNumber}}">← {{.item.packTitle}} · 第 {{.item.releaseNumber}} 版</a>{{else}}<span>插件 {{.item.pluginLabel}}</span>{{end}}
+        <span>DSH {{.item.dshLabel}}</span><span>{{.item.authorNickname}}</span>
+        <span class="tag{{if and .item.level (not .pack)}} site{{end}}" title="本篇测评档位（dsh-bench 测评规范）">{{or .item.level "未标注档位"}}</span>
+        {{if .item.judgment}}<span class="tag verdict-badge" title="五状态判定（dsh-bench 测评规范）">{{.item.judgment}}</span>{{else if not .pack}}<span class="tag">未给出判定</span>{{end}}
+      </div>
+    </header>
+  </div>
+  {{if .pack}}{{template "reviews-evidence" .item}}{{end}}
+  <div class="article-frame"><div class="review-body">{{md .item.bodyMarkdown}}</div></div>
+  {{template "directory-comments" .discussion}}
+</article>
+{{end}}

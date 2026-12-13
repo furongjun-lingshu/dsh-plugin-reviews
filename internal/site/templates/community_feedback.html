@@ -1,0 +1,35 @@
+{{define "community-feedback"}}
+<div class="community">
+{{if .admin}}
+<div class="section-head"><h1>问题反馈</h1><a href="/admin">← 返回管理后台</a></div>
+<nav class="filters" aria-label="反馈状态">{{range .statuses}}<a href="?status={{.Key}}&amp;kind={{$.kind}}" {{if eq .Key $.status}}class="active" aria-current="page"{{end}}>{{.Label}}</a>{{end}}</nav>
+<nav class="filters" aria-label="反馈类型"><a href="?status={{.status}}" {{if eq .kind "all"}}class="active"{{end}}>全部类型</a>{{range .kinds}}<a href="?status={{$.status}}&amp;kind={{.Key}}" {{if eq .Key $.kind}}class="active"{{end}}>{{.Label}}</a>{{end}}</nav>
+{{else}}
+<h1>反馈问题</h1><p class="muted">这里用于报告站点自身的问题。内容违规请用「举报」，插件资料写错请用「纠错」，对整合包下架有异议请用「申诉」。</p>
+<section class="panel"><h2>提交</h2>
+<form method="post" data-cm="feedback">
+<label>反馈类型<select name="kind">{{range .kinds}}<option value="{{.Key}}">{{.Label}}</option>{{end}}</select></label>
+<label>标题<input name="title" required maxlength="120" placeholder="一句话说明问题"></label>
+<label>详细描述<textarea name="body" rows="6" maxlength="5000" required aria-describedby="cm-hint"></textarea></label>
+<small id="cm-hint" class="muted">请说明所在页面、操作步骤、实际情况和预期结果。</small>
+<label>页面地址（可选）<input name="pageUrl" maxlength="1000" value="{{.from}}" placeholder="站内路径，如 /plugins"></label>
+<small class="muted">仅你和管理员可见。为帮助排查，提交时会附带浏览器、语言、屏幕尺寸和时区。请勿填写密码或令牌。</small>
+<div><button class="button primary">提交反馈</button></div></form></section>{{end}}
+<section class="panel"><h2>{{if .admin}}共 {{.total}} 条{{else}}我的反馈（{{.total}}）{{end}}</h2>
+<ul class="item-list">{{range .items}}<li class="item"><div class="item-body"><div class="item-head"><span class="tag {{if eq .status "open"}}warn{{end}}">{{.statusLabel}}</span>
+<div class="item-main"><h3 class="item-title"><a href="{{$.base}}/{{.id}}">{{.title}}</a></h3><div class="list-meta"><span>{{.kindLabel}}</span>{{with .submittedBy}}<span>{{.nickname}}</span>{{end}}<span>{{date .createdAt}}</span>{{with .pageUrl}}<code>{{.}}</code>{{end}}</div></div></div></div></li>{{else}}<li class="empty">暂无反馈。</li>{{end}}</ul>
+{{template "community-pager" .}}</section></div>{{end}}
+
+{{define "community-ticket"}}
+<div class="community"><a href="{{.base}}">← {{if .admin}}返回队列{{else}}返回反馈列表{{end}}</a>
+<h1>{{.title}}</h1><div class="list-meta"><span class="tag site">{{.statusLabel}}</span><span>{{.kindLabel}}</span>{{with .submittedBy}}<span>{{.nickname}}</span>{{end}}<span>提交于 {{date .createdAt}}</span>{{with .closedAt}}<span>关闭于 {{date .}}</span>{{end}}</div>
+<section class="panel"><p class="cm-pre">{{.body}}</p>{{with .pageUrl}}<p>页面地址：<code>{{.}}</code></p>{{end}}
+{{if .admin}}<p class="muted">反馈编号：<code>{{.id}}</code></p>{{with .duplicateOf}}<a href="/admin/feedback/{{.}}">重复的原反馈</a>{{end}}
+{{with .contextJson}}<details><summary>环境信息</summary><pre class="cm-pre">{{.}}</pre></details>{{end}}{{end}}</section>
+{{if .admin}}<section class="panel"><h2>处理</h2><form method="post" data-cm="handleFeedback" data-id="{{.id}}">
+<label>处理动作<select name="action">{{range .actions}}<option value="{{.Key}}">{{.Label}}</option>{{end}}</select></label>
+<label hidden>原反馈编号<input name="duplicateOf" disabled></label><label>处理理由<textarea name="reason" required maxlength="1000" rows="3"></textarea></label>
+<label>回复提交人（可选）<textarea name="replyText" rows="3" maxlength="2000" placeholder="留空时在通知中使用处理理由"></textarea></label>
+<div><button class="button primary">提交处理</button></div></form></section>{{end}}
+<section class="panel"><h2>处理记录（{{len .records}}）</h2><ol class="cm-list">{{range .records}}<li><div class="list-meta"><strong>{{.label}}</strong><span>{{.handledBy.nickname}}</span><span>{{date .createdAt}}</span></div>
+{{if or $.admin (not .replyText)}}<p class="cm-pre">{{.reason}}</p>{{end}}{{with .replyText}}<p class="cm-pre">回复：{{.}}</p>{{end}}</li>{{else}}<li class="empty">尚无处理记录。</li>{{end}}</ol></section></div>{{end}}

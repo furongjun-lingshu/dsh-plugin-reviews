@@ -1,0 +1,3149 @@
+{
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/api/admin/backups",
+      "file": "src/app/api/admin/backups/route.ts",
+      "line": 77,
+      "imports": [
+        "platform/db",
+        "platform/context"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanAdmin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/backups",
+      "file": "src/app/api/admin/backups/route.ts",
+      "line": 100,
+      "imports": [
+        "platform/db",
+        "platform/context"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanAdmin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/categories",
+      "file": "src/app/api/admin/categories/route.ts",
+      "line": 22,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "catalog"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanAdmin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/categories",
+      "file": "src/app/api/admin/categories/route.ts",
+      "line": 36,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "catalog"
+      ],
+      "fields": [
+        "slug",
+        "label",
+        "topics",
+        "sortOrder",
+        "isVisible"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanAdmin",
+        "readJson"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/admin/categories",
+      "file": "src/app/api/admin/categories/route.ts",
+      "line": 70,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "catalog"
+      ],
+      "fields": [],
+      "query": [
+        "slug"
+      ],
+      "checks": [
+        "currentContext",
+        "assertCanAdmin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/content/{contentId}/visibility",
+      "file": "src/app/api/admin/content/[contentId]/visibility/route.ts",
+      "line": 51,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "content"
+      ],
+      "fields": [
+        "action",
+        "reason"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanAdmin",
+        "readJson"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/corrections/{correctionId}/handle",
+      "file": "src/app/api/admin/corrections/[correctionId]/handle/route.ts",
+      "line": 15,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "corrections"
+      ],
+      "fields": [
+        "action",
+        "reason"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanAdmin",
+        "readJson"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/corrections",
+      "file": "src/app/api/admin/corrections/route.ts",
+      "line": 17,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "corrections"
+      ],
+      "fields": [],
+      "query": [
+        "state"
+      ],
+      "checks": [
+        "currentContext",
+        "assertCanAdmin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/discovery",
+      "file": "src/app/api/admin/discovery/route.ts",
+      "line": 22,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "tasks/service",
+        "settings",
+        "catalog/discovery"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanAdmin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/discovery",
+      "file": "src/app/api/admin/discovery/route.ts",
+      "line": 86,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "tasks/service",
+        "settings",
+        "catalog/discovery"
+      ],
+      "fields": [
+        "requestKey",
+        "maxPlugins"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanAdmin",
+        "readJson"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/featured/{issue}/publish",
+      "file": "src/app/api/admin/featured/[issue]/publish/route.ts",
+      "line": 11,
+      "imports": [
+        "platform/db",
+        "featured",
+        "platform/context"
+      ],
+      "fields": [
+        "expectedVersion"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanAdmin",
+        "readJson"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/featured/{issue}",
+      "file": "src/app/api/admin/featured/[issue]/route.ts",
+      "line": 27,
+      "imports": [
+        "platform/db",
+        "featured",
+        "platform/context"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanAdmin"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/admin/featured/{issue}",
+      "file": "src/app/api/admin/featured/[issue]/route.ts",
+      "line": 44,
+      "imports": [
+        "platform/db",
+        "featured",
+        "platform/context"
+      ],
+      "fields": [
+        "title",
+        "theme",
+        "items",
+        "expectedVersion",
+        "prefaceMd"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanAdmin",
+        "readJson"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/admin/featured/{issue}",
+      "file": "src/app/api/admin/featured/[issue]/route.ts",
+      "line": 84,
+      "imports": [
+        "platform/db",
+        "featured",
+        "platform/context"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanAdmin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/featured",
+      "file": "src/app/api/admin/featured/route.ts",
+      "line": 16,
+      "imports": [
+        "platform/db",
+        "featured",
+        "platform/context"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanAdmin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/featured",
+      "file": "src/app/api/admin/featured/route.ts",
+      "line": 29,
+      "imports": [
+        "platform/db",
+        "featured",
+        "platform/context"
+      ],
+      "fields": [
+        "title",
+        "theme",
+        "requestKey",
+        "prefaceMd"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanAdmin",
+        "readJson"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/feedback/{ticketId}/handle",
+      "file": "src/app/api/admin/feedback/[ticketId]/handle/route.ts",
+      "line": 18,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "feedback"
+      ],
+      "fields": [
+        "action",
+        "reason",
+        "replyText",
+        "duplicateOf"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanAdmin",
+        "readJson"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/feedback/{ticketId}",
+      "file": "src/app/api/admin/feedback/[ticketId]/route.ts",
+      "line": 10,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "feedback"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanAdmin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/feedback",
+      "file": "src/app/api/admin/feedback/route.ts",
+      "line": 11,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "feedback"
+      ],
+      "fields": [],
+      "query": [
+        "status",
+        "kind",
+        "page"
+      ],
+      "checks": [
+        "currentContext",
+        "assertCanAdmin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/forum/applications/{applicationId}",
+      "file": "src/app/api/admin/forum/applications/[applicationId]/route.ts",
+      "line": 14,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "forum/applications"
+      ],
+      "fields": [
+        "action",
+        "note"
+      ],
+      "query": [],
+      "checks": [
+        "assertForumEnabled",
+        "currentContext",
+        "assertCanAdmin",
+        "readJson"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/forum/applications",
+      "file": "src/app/api/admin/forum/applications/route.ts",
+      "line": 13,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "forum/applications"
+      ],
+      "fields": [],
+      "query": [
+        "status",
+        "page"
+      ],
+      "checks": [
+        "assertForumEnabled",
+        "currentContext",
+        "assertCanAdmin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/forum/boards/{boardId}",
+      "file": "src/app/api/admin/forum/boards/[boardId]/route.ts",
+      "line": 41,
+      "imports": [
+        "platform/db",
+        "forum/boards"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "assertForumEnabled",
+        "currentContext"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/forum/boards/{boardId}",
+      "file": "src/app/api/admin/forum/boards/[boardId]/route.ts",
+      "line": 58,
+      "imports": [
+        "platform/db",
+        "forum/boards"
+      ],
+      "fields": [
+        "action",
+        "userId",
+        "policy",
+        "mode",
+        "status"
+      ],
+      "query": [],
+      "checks": [
+        "assertForumEnabled",
+        "currentContext",
+        "readJson"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/imports/{batchId}/run",
+      "file": "src/app/api/admin/imports/[batchId]/run/route.ts",
+      "line": 17,
+      "imports": [
+        "platform/db",
+        "imports",
+        "platform/context"
+      ],
+      "fields": [
+        "itemId"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanAdmin",
+        "readJson"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/imports",
+      "file": "src/app/api/admin/imports/route.ts",
+      "line": 17,
+      "imports": [
+        "platform/db",
+        "imports",
+        "platform/context"
+      ],
+      "fields": [
+        "manifest",
+        "mode",
+        "requestKey"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanAdmin",
+        "readJson"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/pack-appeals/{appealId}",
+      "file": "src/app/api/admin/pack-appeals/[appealId]/route.ts",
+      "line": 10,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "packs"
+      ],
+      "fields": [
+        "decision",
+        "note"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanAdmin",
+        "readJson"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/plugin-ownerships/{ownershipId}",
+      "file": "src/app/api/admin/plugin-ownerships/[ownershipId]/route.ts",
+      "line": 25,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "roles/ownership"
+      ],
+      "fields": [
+        "decision",
+        "note"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanAdmin",
+        "readJson"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/plugin-ownerships",
+      "file": "src/app/api/admin/plugin-ownerships/route.ts",
+      "line": 23,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "roles/ownership"
+      ],
+      "fields": [],
+      "query": [
+        "status"
+      ],
+      "checks": [
+        "currentContext",
+        "assertCanAdmin"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/admin/plugins/{pluginId}/overrides/{fieldKey}",
+      "file": "src/app/api/admin/plugins/[pluginId]/overrides/[fieldKey]/route.ts",
+      "line": 17,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "corrections"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanAdmin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/reports/{reportId}/handle",
+      "file": "src/app/api/admin/reports/[reportId]/handle/route.ts",
+      "line": 20,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "interactions"
+      ],
+      "fields": [
+        "action",
+        "reason"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanAdmin",
+        "readJson"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/reports",
+      "file": "src/app/api/admin/reports/route.ts",
+      "line": 17,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "interactions"
+      ],
+      "fields": [],
+      "query": [
+        "state"
+      ],
+      "checks": [
+        "currentContext",
+        "assertCanAdmin"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/role-applications/{applicationId}",
+      "file": "src/app/api/admin/role-applications/[applicationId]/route.ts",
+      "line": 25,
+      "imports": [
+        "platform/db",
+        "platform/context"
+      ],
+      "fields": [
+        "decision",
+        "note"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanAdmin",
+        "readJson"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/role-applications",
+      "file": "src/app/api/admin/role-applications/route.ts",
+      "line": 32,
+      "imports": [
+        "platform/db",
+        "platform/context"
+      ],
+      "fields": [],
+      "query": [
+        "status"
+      ],
+      "checks": [
+        "currentContext",
+        "assertCanAdmin"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/settings",
+      "file": "src/app/api/admin/settings/route.ts",
+      "line": 19,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "settings"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanAdmin"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/admin/settings",
+      "file": "src/app/api/admin/settings/route.ts",
+      "line": 34,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "settings"
+      ],
+      "fields": [
+        "changes",
+        "reason",
+        "requestKey"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanAdmin",
+        "readJson"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/admin/submissions/{submissionId}/decisions",
+      "file": "src/app/api/admin/submissions/[submissionId]/decisions/route.ts",
+      "line": 21,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "workflows/decide-submission"
+      ],
+      "fields": [
+        "decision",
+        "reason",
+        "expectedStateVersion",
+        "requestKey"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanAdmin",
+        "readJson"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/submissions",
+      "file": "src/app/api/admin/submissions/route.ts",
+      "line": 20,
+      "imports": [
+        "platform/db",
+        "platform/context"
+      ],
+      "fields": [],
+      "query": [
+        "state"
+      ],
+      "checks": [
+        "currentContext",
+        "assertCanAdmin"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/admin/users/{userId}",
+      "file": "src/app/api/admin/users/[userId]/route.ts",
+      "line": 32,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "identity/admin"
+      ],
+      "fields": [
+        "request_key",
+        "action",
+        "role",
+        "expected_management_version",
+        "reason",
+        "account_status",
+        "expected_account_status_version"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanAdmin",
+        "readJson"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/users",
+      "file": "src/app/api/admin/users/route.ts",
+      "line": 20,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "identity/admin"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanAdmin"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/attachments/{attachmentId}/file",
+      "file": "src/app/api/attachments/[attachmentId]/file/route.ts",
+      "line": 58,
+      "imports": [
+        "media",
+        "platform/db",
+        "settings"
+      ],
+      "fields": [],
+      "query": [
+        "usage",
+        "draftId"
+      ],
+      "checks": [
+        "currentContext"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/attachments/{attachmentId}",
+      "file": "src/app/api/attachments/[attachmentId]/route.ts",
+      "line": 16,
+      "imports": [
+        "media",
+        "platform/db"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "currentContext"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/github/callback",
+      "file": "src/app/api/auth/github/callback/route.ts",
+      "line": 40,
+      "imports": [
+        "platform/db",
+        "adapters/login",
+        "identity/oauth-challenges",
+        "identity",
+        "platform/session-cookie"
+      ],
+      "fields": [
+        "error"
+      ],
+      "query": [
+        "code",
+        "state",
+        "error"
+      ],
+      "checks": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/github/start",
+      "file": "src/app/api/auth/github/start/route.ts",
+      "line": 23,
+      "imports": [
+        "platform/db",
+        "adapters/login",
+        "identity/oauth-challenges",
+        "platform/session-cookie"
+      ],
+      "fields": [],
+      "query": [
+        "returnTo"
+      ],
+      "checks": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/content/{contentId}/comments/{commentId}/replies",
+      "file": "src/app/api/content/[contentId]/comments/[commentId]/replies/route.ts",
+      "line": 28,
+      "imports": [
+        "platform/db",
+        "comments",
+        "content",
+        "_lib/pagination"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": []
+    },
+    {
+      "method": "PUT",
+      "path": "/api/content/{contentId}/comments/{commentId}",
+      "file": "src/app/api/content/[contentId]/comments/[commentId]/route.ts",
+      "line": 24,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "platform/rate-limit",
+        "settings",
+        "comments",
+        "content"
+      ],
+      "fields": [
+        "body",
+        "requestKey"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "readJson",
+        "assertCanWrite",
+        "enforceRateLimit"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/content/{contentId}/comments/{commentId}",
+      "file": "src/app/api/content/[contentId]/comments/[commentId]/route.ts",
+      "line": 82,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "platform/rate-limit",
+        "settings",
+        "comments",
+        "content"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanWrite"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/content/{contentId}/comments",
+      "file": "src/app/api/content/[contentId]/comments/route.ts",
+      "line": 22,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "platform/rate-limit",
+        "settings",
+        "comments",
+        "content",
+        "_lib/pagination"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/content/{contentId}/comments",
+      "file": "src/app/api/content/[contentId]/comments/route.ts",
+      "line": 43,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "platform/rate-limit",
+        "settings",
+        "comments",
+        "content",
+        "_lib/pagination"
+      ],
+      "fields": [
+        "body",
+        "requestKey",
+        "replyToCommentId"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "readJson",
+        "assertCanWrite",
+        "enforceRateLimit"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/drafts/{draftId}/attachments",
+      "file": "src/app/api/drafts/[draftId]/attachments/route.ts",
+      "line": 18,
+      "imports": [
+        "media",
+        "platform/db"
+      ],
+      "fields": [
+        "originalFilename",
+        "usage"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "readJson"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/drafts/batch-delete",
+      "file": "src/app/api/drafts/batch-delete/route.ts",
+      "line": 13,
+      "imports": [
+        "platform/db",
+        "reviews"
+      ],
+      "fields": [
+        "draftIds"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "readJson"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/drafts/plugin",
+      "file": "src/app/api/drafts/plugin/route.ts",
+      "line": 18,
+      "imports": [
+        "platform/db",
+        "reviews",
+        "platform/context"
+      ],
+      "fields": [
+        "draftId",
+        "pluginId"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanWrite",
+        "readJson"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/drafts",
+      "file": "src/app/api/drafts/route.ts",
+      "line": 66,
+      "imports": [
+        "platform/db",
+        "reviews",
+        "workflows/submit-review"
+      ],
+      "fields": [
+        "requestKey",
+        "pluginId"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "readJson",
+        "requireString"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/drafts",
+      "file": "src/app/api/drafts/route.ts",
+      "line": 81,
+      "imports": [
+        "platform/db",
+        "reviews",
+        "workflows/submit-review"
+      ],
+      "fields": [
+        "draftId",
+        "requestKey",
+        "expectedVersion"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "readJson",
+        "requireString"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/drafts",
+      "file": "src/app/api/drafts/route.ts",
+      "line": 109,
+      "imports": [
+        "platform/db",
+        "reviews",
+        "workflows/submit-review"
+      ],
+      "fields": [
+        "draftId",
+        "requestKey",
+        "expectedSaveVersion",
+        "title",
+        "bodyMarkdown",
+        "pluginVersion",
+        "dshVersion",
+        "verdict",
+        "evidenceRefs",
+        "assessmentLevel"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "readJson",
+        "requireString"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/drafts",
+      "file": "src/app/api/drafts/route.ts",
+      "line": 146,
+      "imports": [
+        "platform/db",
+        "reviews",
+        "workflows/submit-review"
+      ],
+      "fields": [],
+      "query": [
+        "draftId"
+      ],
+      "checks": [
+        "currentContext"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/drafts",
+      "file": "src/app/api/drafts/route.ts",
+      "line": 161,
+      "imports": [
+        "platform/db",
+        "reviews",
+        "workflows/submit-review"
+      ],
+      "fields": [],
+      "query": [
+        "draftId"
+      ],
+      "checks": [
+        "currentContext"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/featured/{issue}",
+      "file": "src/app/api/featured/[issue]/route.ts",
+      "line": 10,
+      "imports": [
+        "platform/db",
+        "featured"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "currentContext"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/featured",
+      "file": "src/app/api/featured/route.ts",
+      "line": 9,
+      "imports": [
+        "platform/db",
+        "featured"
+      ],
+      "fields": [],
+      "query": [
+        "page"
+      ],
+      "checks": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/featured/subscription",
+      "file": "src/app/api/featured/subscription/route.ts",
+      "line": 16,
+      "imports": [
+        "platform/db",
+        "featured",
+        "platform/context"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "currentContext"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/featured/subscription",
+      "file": "src/app/api/featured/subscription/route.ts",
+      "line": 27,
+      "imports": [
+        "platform/db",
+        "featured",
+        "platform/context"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanWrite"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/featured/subscription",
+      "file": "src/app/api/featured/subscription/route.ts",
+      "line": 39,
+      "imports": [
+        "platform/db",
+        "featured",
+        "platform/context"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanWrite"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/feedback/{ticketId}",
+      "file": "src/app/api/feedback/[ticketId]/route.ts",
+      "line": 11,
+      "imports": [
+        "platform/db",
+        "feedback",
+        "settings"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "currentContext"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/feedback",
+      "file": "src/app/api/feedback/route.ts",
+      "line": 21,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "platform/rate-limit",
+        "settings",
+        "feedback"
+      ],
+      "fields": [
+        "kind",
+        "title",
+        "body",
+        "pageUrl",
+        "contextJson"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanWrite",
+        "readJson",
+        "enforceRateLimit"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/feedback",
+      "file": "src/app/api/feedback/route.ts",
+      "line": 71,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "platform/rate-limit",
+        "settings",
+        "feedback"
+      ],
+      "fields": [],
+      "query": [
+        "page"
+      ],
+      "checks": [
+        "currentContext"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/forum/applications",
+      "file": "src/app/api/forum/applications/route.ts",
+      "line": 16,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "platform/rate-limit",
+        "settings",
+        "forum/applications"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "assertForumEnabled",
+        "currentContext",
+        "assertCanWrite"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/forum/applications",
+      "file": "src/app/api/forum/applications/route.ts",
+      "line": 29,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "platform/rate-limit",
+        "settings",
+        "forum/applications"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "assertForumEnabled",
+        "currentContext",
+        "assertCanWrite",
+        "readJson",
+        "enforceRateLimit"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/forum/attachments",
+      "file": "src/app/api/forum/attachments/route.ts",
+      "line": 29,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "platform/time",
+        "platform/id",
+        "platform/tx",
+        "settings"
+      ],
+      "fields": [
+        "originalFilename"
+      ],
+      "query": [],
+      "checks": [
+        "assertForumEnabled",
+        "currentContext",
+        "assertCanWrite",
+        "readJson"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/forum/boards",
+      "file": "src/app/api/forum/boards/route.ts",
+      "line": 13,
+      "imports": [
+        "platform/db",
+        "forum/boards"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "assertForumEnabled",
+        "currentContext"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/forum/drafts/{draftId}",
+      "file": "src/app/api/forum/drafts/[draftId]/route.ts",
+      "line": 20,
+      "imports": [
+        "platform/db",
+        "platform/tx",
+        "platform/context",
+        "platform/rate-limit",
+        "settings",
+        "forum/drafts",
+        "forum/posts"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "assertForumEnabled",
+        "currentContext",
+        "assertCanWrite"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/forum/drafts/{draftId}",
+      "file": "src/app/api/forum/drafts/[draftId]/route.ts",
+      "line": 34,
+      "imports": [
+        "platform/db",
+        "platform/tx",
+        "platform/context",
+        "platform/rate-limit",
+        "settings",
+        "forum/drafts",
+        "forum/posts"
+      ],
+      "fields": [
+        "boardId",
+        "title",
+        "bodyMd",
+        "attachmentIds",
+        "fileIds"
+      ],
+      "query": [],
+      "checks": [
+        "assertForumEnabled",
+        "currentContext",
+        "assertCanWrite",
+        "readJson"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/forum/drafts/{draftId}",
+      "file": "src/app/api/forum/drafts/[draftId]/route.ts",
+      "line": 64,
+      "imports": [
+        "platform/db",
+        "platform/tx",
+        "platform/context",
+        "platform/rate-limit",
+        "settings",
+        "forum/drafts",
+        "forum/posts"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "assertForumEnabled",
+        "currentContext",
+        "assertCanWrite"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/forum/drafts/{draftId}",
+      "file": "src/app/api/forum/drafts/[draftId]/route.ts",
+      "line": 80,
+      "imports": [
+        "platform/db",
+        "platform/tx",
+        "platform/context",
+        "platform/rate-limit",
+        "settings",
+        "forum/drafts",
+        "forum/posts"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "assertForumEnabled",
+        "currentContext",
+        "assertCanWrite",
+        "enforceRateLimit"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/forum/drafts",
+      "file": "src/app/api/forum/drafts/route.ts",
+      "line": 14,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "forum/drafts"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "assertForumEnabled",
+        "currentContext",
+        "assertCanWrite"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/forum/drafts",
+      "file": "src/app/api/forum/drafts/route.ts",
+      "line": 32,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "forum/drafts"
+      ],
+      "fields": [
+        "draftId",
+        "boardId",
+        "title",
+        "bodyMd",
+        "attachmentIds",
+        "fileIds"
+      ],
+      "query": [],
+      "checks": [
+        "assertForumEnabled",
+        "currentContext",
+        "assertCanWrite",
+        "readJson"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/forum/posts/{postId}/like",
+      "file": "src/app/api/forum/posts/[postId]/like/route.ts",
+      "line": 10,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "forum/posts"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "assertForumEnabled",
+        "currentContext",
+        "assertCanWrite"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/forum/posts/{postId}/pin",
+      "file": "src/app/api/forum/posts/[postId]/pin/route.ts",
+      "line": 11,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "forum/posts"
+      ],
+      "fields": [
+        "pinned"
+      ],
+      "query": [],
+      "checks": [
+        "assertForumEnabled",
+        "currentContext",
+        "assertCanWrite",
+        "readJson"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/forum/posts/{postId}/replies",
+      "file": "src/app/api/forum/posts/[postId]/replies/route.ts",
+      "line": 20,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "platform/rate-limit",
+        "settings",
+        "forum/posts"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "assertForumEnabled",
+        "currentContext"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/forum/posts/{postId}/replies",
+      "file": "src/app/api/forum/posts/[postId]/replies/route.ts",
+      "line": 33,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "platform/rate-limit",
+        "settings",
+        "forum/posts"
+      ],
+      "fields": [
+        "bodyMd",
+        "parentId",
+        "attachmentIds",
+        "fileIds"
+      ],
+      "query": [],
+      "checks": [
+        "assertForumEnabled",
+        "currentContext",
+        "assertCanWrite",
+        "readJson",
+        "enforceRateLimit"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/forum/posts/{postId}",
+      "file": "src/app/api/forum/posts/[postId]/route.ts",
+      "line": 14,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "forum/posts"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "assertForumEnabled",
+        "currentContext"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/forum/posts/{postId}",
+      "file": "src/app/api/forum/posts/[postId]/route.ts",
+      "line": 27,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "forum/posts"
+      ],
+      "fields": [
+        "title",
+        "bodyMd"
+      ],
+      "query": [],
+      "checks": [
+        "assertForumEnabled",
+        "currentContext",
+        "assertCanWrite",
+        "readJson"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/forum/posts/{postId}",
+      "file": "src/app/api/forum/posts/[postId]/route.ts",
+      "line": 43,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "forum/posts"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "assertForumEnabled",
+        "currentContext",
+        "assertCanWrite"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/forum/posts",
+      "file": "src/app/api/forum/posts/route.ts",
+      "line": 21,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "platform/rate-limit",
+        "settings",
+        "forum/posts"
+      ],
+      "fields": [
+        "boardSlug",
+        "title",
+        "bodyMd",
+        "attachmentIds",
+        "fileIds"
+      ],
+      "query": [],
+      "checks": [
+        "assertForumEnabled",
+        "currentContext",
+        "assertCanWrite",
+        "readJson",
+        "enforceRateLimit"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/forum/replies/{replyId}/like",
+      "file": "src/app/api/forum/replies/[replyId]/like/route.ts",
+      "line": 10,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "forum/posts"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "assertForumEnabled",
+        "currentContext",
+        "assertCanWrite"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/forum/replies/{replyId}",
+      "file": "src/app/api/forum/replies/[replyId]/route.ts",
+      "line": 10,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "forum/posts"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "assertForumEnabled",
+        "currentContext",
+        "assertCanWrite"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/health",
+      "file": "src/app/api/health/route.ts",
+      "line": 30,
+      "imports": [
+        "platform/db",
+        "platform/health"
+      ],
+      "fields": [],
+      "query": [
+        "worker"
+      ],
+      "checks": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/imports/author/{batchId}/chunk",
+      "file": "src/app/api/imports/author/[batchId]/chunk/route.ts",
+      "line": 19,
+      "imports": [
+        "platform/db",
+        "imports/author",
+        "platform/context"
+      ],
+      "fields": [
+        "inputId",
+        "offset",
+        "base64",
+        "attemptId"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanWrite",
+        "readJson"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/imports/author/{batchId}/finalize",
+      "file": "src/app/api/imports/author/[batchId]/finalize/route.ts",
+      "line": 9,
+      "imports": [
+        "platform/db",
+        "imports/author"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "currentContext"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/imports/author/{batchId}/finish",
+      "file": "src/app/api/imports/author/[batchId]/finish/route.ts",
+      "line": 11,
+      "imports": [
+        "platform/db",
+        "imports/author",
+        "platform/context"
+      ],
+      "fields": [
+        "inputId",
+        "attemptId"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanWrite",
+        "readJson"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/imports/author/{batchId}",
+      "file": "src/app/api/imports/author/[batchId]/route.ts",
+      "line": 9,
+      "imports": [
+        "platform/db",
+        "imports/author"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "currentContext"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/imports/author",
+      "file": "src/app/api/imports/author/route.ts",
+      "line": 15,
+      "imports": [
+        "platform/db",
+        "imports/author",
+        "platform/context"
+      ],
+      "fields": [
+        "inputs",
+        "requestKey"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanWrite",
+        "readJson"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/me/favorites/batch",
+      "file": "src/app/api/me/favorites/batch/route.ts",
+      "line": 15,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "interactions"
+      ],
+      "fields": [
+        "action",
+        "pluginIds",
+        "folderId"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanWrite",
+        "readJson"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/me/favorites/folders/{folderId}",
+      "file": "src/app/api/me/favorites/folders/[folderId]/route.ts",
+      "line": 14,
+      "imports": [
+        "platform/db",
+        "interactions"
+      ],
+      "fields": [
+        "name"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "readJson"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/me/favorites/folders/{folderId}",
+      "file": "src/app/api/me/favorites/folders/[folderId]/route.ts",
+      "line": 34,
+      "imports": [
+        "platform/db",
+        "interactions"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "currentContext"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/me/favorites/folders",
+      "file": "src/app/api/me/favorites/folders/route.ts",
+      "line": 18,
+      "imports": [
+        "platform/db",
+        "interactions"
+      ],
+      "fields": [],
+      "query": [
+        "kind"
+      ],
+      "checks": [
+        "currentContext"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/me/favorites/folders",
+      "file": "src/app/api/me/favorites/folders/route.ts",
+      "line": 32,
+      "imports": [
+        "platform/db",
+        "interactions"
+      ],
+      "fields": [
+        "name",
+        "kind"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "readJson"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/me/favorites",
+      "file": "src/app/api/me/favorites/route.ts",
+      "line": 34,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "interactions"
+      ],
+      "fields": [],
+      "query": [
+        "kind"
+      ],
+      "checks": [
+        "currentContext",
+        "requireKind"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/me/favorites",
+      "file": "src/app/api/me/favorites/route.ts",
+      "line": 56,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "interactions"
+      ],
+      "fields": [
+        "get"
+      ],
+      "query": [
+        "pluginId",
+        "targetId",
+        "kind"
+      ],
+      "checks": [
+        "currentContext",
+        "assertCanWrite",
+        "requireKind"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/me/favorites",
+      "file": "src/app/api/me/favorites/route.ts",
+      "line": 87,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "interactions"
+      ],
+      "fields": [
+        "pluginId",
+        "targetId",
+        "kind",
+        "folderId"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanWrite",
+        "readJson",
+        "requireKind"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/me/forum-posts",
+      "file": "src/app/api/me/forum-posts/route.ts",
+      "line": 11,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "forum/posts"
+      ],
+      "fields": [],
+      "query": [
+        "page",
+        "status"
+      ],
+      "checks": [
+        "assertForumEnabled",
+        "currentContext",
+        "assertCanWrite"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/me/notifications/read",
+      "file": "src/app/api/me/notifications/read/route.ts",
+      "line": 20,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "notifications"
+      ],
+      "fields": [
+        "all",
+        "ids"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanWrite",
+        "readJson"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/me/notifications",
+      "file": "src/app/api/me/notifications/route.ts",
+      "line": 18,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "notifications"
+      ],
+      "fields": [],
+      "query": [
+        "unread_only",
+        "limit"
+      ],
+      "checks": [
+        "currentContext",
+        "assertCanWrite"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/me/plugins/{pluginId}/claim",
+      "file": "src/app/api/me/plugins/[pluginId]/claim/route.ts",
+      "line": 14,
+      "imports": [
+        "platform/db",
+        "roles/ownership",
+        "platform/context"
+      ],
+      "fields": [
+        "note"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanWrite",
+        "readJson"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/me/plugins",
+      "file": "src/app/api/me/plugins/route.ts",
+      "line": 12,
+      "imports": [
+        "platform/db",
+        "roles/ownership"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "currentContext"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/me/preferences",
+      "file": "src/app/api/me/preferences/route.ts",
+      "line": 19,
+      "imports": [
+        "platform/db",
+        "preferences",
+        "platform/context"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "currentContext"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/me/preferences",
+      "file": "src/app/api/me/preferences/route.ts",
+      "line": 29,
+      "imports": [
+        "platform/db",
+        "preferences",
+        "platform/context"
+      ],
+      "fields": [
+        "editorAutosaveSeconds"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanWrite",
+        "readJson"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/me/profile",
+      "file": "src/app/api/me/profile/route.ts",
+      "line": 20,
+      "imports": [
+        "platform/db",
+        "identity"
+      ],
+      "fields": [
+        "nickname"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "readJson"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/me/roles/applications/{id}",
+      "file": "src/app/api/me/roles/applications/[id]/route.ts",
+      "line": 17,
+      "imports": [
+        "platform/db",
+        "roles/service",
+        "settings"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "currentContext"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/me/roles/applications",
+      "file": "src/app/api/me/roles/applications/route.ts",
+      "line": 20,
+      "imports": [
+        "platform/db",
+        "roles/service",
+        "settings",
+        "platform/rate-limit"
+      ],
+      "fields": [
+        "roleType",
+        "note"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "readJson",
+        "enforceRateLimit"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/me/roles",
+      "file": "src/app/api/me/roles/route.ts",
+      "line": 33,
+      "imports": [
+        "platform/db",
+        "roles/service",
+        "settings"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "currentContext"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/pack-releases/{releaseId}/appeals",
+      "file": "src/app/api/pack-releases/[releaseId]/appeals/route.ts",
+      "line": 9,
+      "imports": [
+        "platform/db",
+        "packs"
+      ],
+      "fields": [
+        "message"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "readJson"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/pack-releases/{releaseId}/appeals",
+      "file": "src/app/api/pack-releases/[releaseId]/appeals/route.ts",
+      "line": 29,
+      "imports": [
+        "platform/db",
+        "packs"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "currentContext"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/pack-releases/{releaseId}/helpful",
+      "file": "src/app/api/pack-releases/[releaseId]/helpful/route.ts",
+      "line": 8,
+      "imports": [
+        "platform/db",
+        "packs"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "currentContext"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/pack-releases/{releaseId}/helpful",
+      "file": "src/app/api/pack-releases/[releaseId]/helpful/route.ts",
+      "line": 24,
+      "imports": [
+        "platform/db",
+        "packs"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "currentContext"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/pack-releases/{releaseId}/review",
+      "file": "src/app/api/pack-releases/[releaseId]/review/route.ts",
+      "line": 10,
+      "imports": [
+        "platform/db",
+        "packs",
+        "platform/context"
+      ],
+      "fields": [
+        "action",
+        "note"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanAdmin",
+        "readJson"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/pack-releases/{releaseId}/reviews",
+      "file": "src/app/api/pack-releases/[releaseId]/reviews/route.ts",
+      "line": 8,
+      "imports": [
+        "platform/db",
+        "pack-reviews"
+      ],
+      "fields": [
+        "title",
+        "bodyMarkdown",
+        "dshVersion",
+        "verdict",
+        "assessmentLevel",
+        "evidenceRefs"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "readJson"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/pack-releases/{releaseId}",
+      "file": "src/app/api/pack-releases/[releaseId]/route.ts",
+      "line": 9,
+      "imports": [
+        "platform/db",
+        "packs"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "readJson"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/pack-releases/{releaseId}",
+      "file": "src/app/api/pack-releases/[releaseId]/route.ts",
+      "line": 29,
+      "imports": [
+        "platform/db",
+        "packs"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "currentContext"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/pack-releases/{releaseId}/submit",
+      "file": "src/app/api/pack-releases/[releaseId]/submit/route.ts",
+      "line": 8,
+      "imports": [
+        "platform/db",
+        "packs"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "currentContext"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/packs/{packId}/favorite",
+      "file": "src/app/api/packs/[packId]/favorite/route.ts",
+      "line": 19,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "interactions"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanWrite"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/packs/{packId}/releases/{releaseId}/withdraw",
+      "file": "src/app/api/packs/[packId]/releases/[releaseId]/withdraw/route.ts",
+      "line": 8,
+      "imports": [
+        "platform/db",
+        "packs"
+      ],
+      "fields": [
+        "reason"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "readJson"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/packs",
+      "file": "src/app/api/packs/route.ts",
+      "line": 22,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "platform/rate-limit",
+        "settings",
+        "packs"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanWrite",
+        "readJson",
+        "enforceRateLimit"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/plugins/{pluginId}/corrections",
+      "file": "src/app/api/plugins/[pluginId]/corrections/route.ts",
+      "line": 19,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "platform/rate-limit",
+        "settings",
+        "corrections"
+      ],
+      "fields": [
+        "proposed",
+        "description",
+        "referenceUrl"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanWrite",
+        "readJson",
+        "enforceRateLimit"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/plugins/{pluginId}",
+      "file": "src/app/api/plugins/[pluginId]/route.ts",
+      "line": 13,
+      "imports": [
+        "platform/db",
+        "catalog"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/plugins",
+      "file": "src/app/api/plugins/route.ts",
+      "line": 24,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "platform/rate-limit",
+        "settings",
+        "catalog",
+        "adapters/catalog/github-probe"
+      ],
+      "fields": [],
+      "query": [
+        "page",
+        "page_size"
+      ],
+      "checks": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/plugins",
+      "file": "src/app/api/plugins/route.ts",
+      "line": 49,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "platform/rate-limit",
+        "settings",
+        "catalog",
+        "adapters/catalog/github-probe"
+      ],
+      "fields": [
+        "url",
+        "requestKey"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "readJson",
+        "assertCanWrite",
+        "enforceRateLimit"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/plugins/search",
+      "file": "src/app/api/plugins/search/route.ts",
+      "line": 16,
+      "imports": [
+        "platform/db",
+        "catalog"
+      ],
+      "fields": [],
+      "query": [
+        "q",
+        "limit"
+      ],
+      "checks": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/reports",
+      "file": "src/app/api/reports/route.ts",
+      "line": 21,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "platform/rate-limit",
+        "settings",
+        "interactions"
+      ],
+      "fields": [
+        "targetKind",
+        "targetId",
+        "reason",
+        "detail"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanWrite",
+        "readJson",
+        "enforceRateLimit"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/reviews/{reviewId}/edit-draft",
+      "file": "src/app/api/reviews/[reviewId]/edit-draft/route.ts",
+      "line": 14,
+      "imports": [
+        "platform/db",
+        "reviews"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "currentContext"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/reviews/{reviewId}/helpful",
+      "file": "src/app/api/reviews/[reviewId]/helpful/route.ts",
+      "line": 12,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "interactions"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "currentContext"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/reviews/{reviewId}/helpful",
+      "file": "src/app/api/reviews/[reviewId]/helpful/route.ts",
+      "line": 28,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "interactions"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "assertCanWrite"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/reviews/{reviewId}/revisions",
+      "file": "src/app/api/reviews/[reviewId]/revisions/route.ts",
+      "line": 75,
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "content",
+        "platform/markdown"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "currentContext"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/reviews/{reviewId}",
+      "file": "src/app/api/reviews/[reviewId]/route.ts",
+      "line": 34,
+      "imports": [
+        "platform/db",
+        "content"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/reviews/{reviewId}/withdraw",
+      "file": "src/app/api/reviews/[reviewId]/withdraw/route.ts",
+      "line": 19,
+      "imports": [
+        "platform/db",
+        "content"
+      ],
+      "fields": [
+        "expectedControlVersion",
+        "requestKey",
+        "reason"
+      ],
+      "query": [],
+      "checks": [
+        "currentContext",
+        "readJson"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/reviews",
+      "file": "src/app/api/reviews/route.ts",
+      "line": 27,
+      "imports": [
+        "platform/db",
+        "content"
+      ],
+      "fields": [],
+      "query": [
+        "page",
+        "page_size"
+      ],
+      "checks": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/session",
+      "file": "src/app/api/session/route.ts",
+      "line": 24,
+      "imports": [
+        "platform/db",
+        "identity",
+        "platform/session-cookie",
+        "adapters/login",
+        "platform/test-login",
+        "settings"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "currentContext"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/session",
+      "file": "src/app/api/session/route.ts",
+      "line": 67,
+      "imports": [
+        "platform/db",
+        "identity",
+        "platform/session-cookie",
+        "adapters/login",
+        "platform/test-login",
+        "settings"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/testing/session",
+      "file": "src/app/api/testing/session/route.ts",
+      "line": 30,
+      "imports": [
+        "platform/db",
+        "identity",
+        "platform/session-cookie",
+        "platform/test-login"
+      ],
+      "fields": [
+        "providerUserId",
+        "providerUsername",
+        "displayName"
+      ],
+      "query": [],
+      "checks": [
+        "readJson"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/media/{attachmentId}/{variantKey}",
+      "file": "src/app/media/[attachmentId]/[variantKey]/route.ts",
+      "line": 19,
+      "imports": [
+        "media",
+        "platform/db"
+      ],
+      "fields": [],
+      "query": [],
+      "checks": [
+        "currentContext"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "path": "/admin/featured/{issue}/edit",
+      "file": "src/app/admin/featured/[issue]/edit/page.tsx",
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "featured",
+        "preferences"
+      ]
+    },
+    {
+      "path": "/admin/featured",
+      "file": "src/app/admin/featured/page.tsx",
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "featured"
+      ]
+    },
+    {
+      "path": "/admin/feedback/{ticketId}",
+      "file": "src/app/admin/feedback/[ticketId]/page.tsx",
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "feedback"
+      ]
+    },
+    {
+      "path": "/admin/feedback",
+      "file": "src/app/admin/feedback/page.tsx",
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "feedback"
+      ]
+    },
+    {
+      "path": "/admin/forum",
+      "file": "src/app/admin/forum/page.tsx",
+      "imports": [
+        "platform/db",
+        "_lib/context",
+        "platform/context",
+        "settings",
+        "forum/applications"
+      ]
+    },
+    {
+      "path": "/admin/imports/{batchId}",
+      "file": "src/app/admin/imports/[batchId]/page.tsx",
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "imports"
+      ]
+    },
+    {
+      "path": "/admin/imports",
+      "file": "src/app/admin/imports/page.tsx",
+      "imports": [
+        "platform/db",
+        "platform/context"
+      ]
+    },
+    {
+      "path": "/admin/operations",
+      "file": "src/app/admin/operations/page.tsx",
+      "imports": [
+        "platform/db",
+        "platform/context"
+      ]
+    },
+    {
+      "path": "/admin/packs",
+      "file": "src/app/admin/packs/page.tsx",
+      "imports": [
+        "platform/db",
+        "platform/context"
+      ]
+    },
+    {
+      "path": "/admin",
+      "file": "src/app/admin/page.tsx",
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "platform/health"
+      ]
+    },
+    {
+      "path": "/admin/plugins/ownerships",
+      "file": "src/app/admin/plugins/ownerships/page.tsx",
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "roles/ownership"
+      ]
+    },
+    {
+      "path": "/admin/roles",
+      "file": "src/app/admin/roles/page.tsx",
+      "imports": [
+        "platform/db",
+        "platform/context"
+      ]
+    },
+    {
+      "path": "/featured/{issue}",
+      "file": "src/app/featured/[issue]/page.tsx",
+      "imports": [
+        "platform/db",
+        "featured",
+        "platform/markdown",
+        "_lib/context"
+      ]
+    },
+    {
+      "path": "/featured",
+      "file": "src/app/featured/page.tsx",
+      "imports": [
+        "platform/db",
+        "featured",
+        "_lib/context"
+      ]
+    },
+    {
+      "path": "/feedback/{ticketId}",
+      "file": "src/app/feedback/[ticketId]/page.tsx",
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "settings",
+        "feedback"
+      ]
+    },
+    {
+      "path": "/feedback",
+      "file": "src/app/feedback/page.tsx",
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "settings",
+        "feedback"
+      ]
+    },
+    {
+      "path": "/forum/{slug}/{postId}",
+      "file": "src/app/forum/[slug]/[postId]/page.tsx",
+      "imports": [
+        "platform/db",
+        "_lib/context",
+        "settings",
+        "forum/posts",
+        "platform/markdown",
+        "interactions"
+      ]
+    },
+    {
+      "path": "/forum/{slug}",
+      "file": "src/app/forum/[slug]/page.tsx",
+      "imports": [
+        "platform/db",
+        "_lib/context",
+        "settings",
+        "forum/boards",
+        "forum/posts"
+      ]
+    },
+    {
+      "path": "/forum/applications",
+      "file": "src/app/forum/applications/page.tsx",
+      "imports": [
+        "platform/db",
+        "_lib/context",
+        "platform/context",
+        "settings",
+        "forum/applications"
+      ]
+    },
+    {
+      "path": "/forum/edit/{postId}",
+      "file": "src/app/forum/edit/[postId]/page.tsx",
+      "imports": [
+        "platform/db",
+        "_lib/context",
+        "platform/context",
+        "settings",
+        "forum/posts"
+      ]
+    },
+    {
+      "path": "/forum/new",
+      "file": "src/app/forum/new/page.tsx",
+      "imports": [
+        "platform/db",
+        "_lib/context",
+        "platform/context",
+        "settings",
+        "forum/boards",
+        "forum/drafts"
+      ]
+    },
+    {
+      "path": "/forum",
+      "file": "src/app/forum/page.tsx",
+      "imports": [
+        "platform/db",
+        "_lib/context",
+        "settings",
+        "forum/boards"
+      ]
+    },
+    {
+      "path": "/me/drafts/{draftId}/choose-plugin",
+      "file": "src/app/me/drafts/[draftId]/choose-plugin/page.tsx",
+      "imports": [
+        "platform/db",
+        "_lib/context",
+        "reviews",
+        "catalog"
+      ]
+    },
+    {
+      "path": "/me/drafts/{draftId}",
+      "file": "src/app/me/drafts/[draftId]/page.tsx",
+      "imports": [
+        "_lib/context",
+        "platform/db",
+        "preferences",
+        "settings"
+      ]
+    },
+    {
+      "path": "/me/favorites/{folderId}",
+      "file": "src/app/me/favorites/[folderId]/page.tsx",
+      "imports": [
+        "platform/context",
+        "platform/db",
+        "interactions"
+      ]
+    },
+    {
+      "path": "/me/favorites/packs",
+      "file": "src/app/me/favorites/packs/page.tsx",
+      "imports": [
+        "platform/context",
+        "platform/db",
+        "interactions"
+      ]
+    },
+    {
+      "path": "/me/favorites",
+      "file": "src/app/me/favorites/page.tsx",
+      "imports": []
+    },
+    {
+      "path": "/me/favorites/plugins",
+      "file": "src/app/me/favorites/plugins/page.tsx",
+      "imports": [
+        "platform/context",
+        "platform/db",
+        "interactions"
+      ]
+    },
+    {
+      "path": "/me/favorites/posts",
+      "file": "src/app/me/favorites/posts/page.tsx",
+      "imports": [
+        "platform/context",
+        "platform/db",
+        "interactions"
+      ]
+    },
+    {
+      "path": "/me/my-plugins",
+      "file": "src/app/me/my-plugins/page.tsx",
+      "imports": [
+        "platform/context",
+        "platform/db",
+        "roles/ownership"
+      ]
+    },
+    {
+      "path": "/me/notifications",
+      "file": "src/app/me/notifications/page.tsx",
+      "imports": [
+        "platform/context"
+      ]
+    },
+    {
+      "path": "/me/packs/new",
+      "file": "src/app/me/packs/new/page.tsx",
+      "imports": [
+        "platform/db",
+        "platform/context"
+      ]
+    },
+    {
+      "path": "/me/packs",
+      "file": "src/app/me/packs/page.tsx",
+      "imports": [
+        "platform/db",
+        "platform/context",
+        "packs"
+      ]
+    },
+    {
+      "path": "/me/packs/releases/{releaseId}/edit",
+      "file": "src/app/me/packs/releases/[releaseId]/edit/page.tsx",
+      "imports": [
+        "platform/db",
+        "preferences",
+        "packs"
+      ]
+    },
+    {
+      "path": "/me",
+      "file": "src/app/me/page.tsx",
+      "imports": [
+        "platform/db",
+        "reviews",
+        "settings"
+      ]
+    },
+    {
+      "path": "/me/posts",
+      "file": "src/app/me/posts/page.tsx",
+      "imports": [
+        "platform/db",
+        "forum/posts",
+        "forum/drafts",
+        "settings"
+      ]
+    },
+    {
+      "path": "/me/settings",
+      "file": "src/app/me/settings/page.tsx",
+      "imports": [
+        "platform/db",
+        "preferences",
+        "roles/service",
+        "settings"
+      ]
+    },
+    {
+      "path": "/onboarding",
+      "file": "src/app/onboarding/page.tsx",
+      "imports": [
+        "platform/db"
+      ]
+    },
+    {
+      "path": "/packs/{packId}",
+      "file": "src/app/packs/[packId]/page.tsx",
+      "imports": [
+        "platform/db",
+        "packs",
+        "settings",
+        "pack-reviews",
+        "platform/markdown",
+        "_lib/context"
+      ]
+    },
+    {
+      "path": "/packs/{packId}/review/new",
+      "file": "src/app/packs/[packId]/review/new/page.tsx",
+      "imports": [
+        "platform/db",
+        "packs"
+      ]
+    },
+    {
+      "path": "/packs",
+      "file": "src/app/packs/page.tsx",
+      "imports": [
+        "platform/db",
+        "packs"
+      ]
+    },
+    {
+      "path": "/",
+      "file": "src/app/page.tsx",
+      "imports": [
+        "platform/db",
+        "settings",
+        "featured",
+        "catalog"
+      ]
+    },
+    {
+      "path": "/plugins/{pluginId}",
+      "file": "src/app/plugins/[pluginId]/page.tsx",
+      "imports": [
+        "platform/db",
+        "catalog",
+        "content",
+        "_lib/context",
+        "featured",
+        "interactions"
+      ]
+    },
+    {
+      "path": "/plugins/new",
+      "file": "src/app/plugins/new/page.tsx",
+      "imports": [
+        "_lib/context"
+      ]
+    },
+    {
+      "path": "/plugins",
+      "file": "src/app/plugins/page.tsx",
+      "imports": [
+        "platform/db",
+        "catalog",
+        "catalog/service",
+        "catalog/types",
+        "featured"
+      ]
+    },
+    {
+      "path": "/reviews/{reviewId}",
+      "file": "src/app/reviews/[reviewId]/page.tsx",
+      "imports": [
+        "platform/db",
+        "content",
+        "platform/markdown",
+        "_lib/context",
+        "platform/context",
+        "interactions"
+      ]
+    },
+    {
+      "path": "/reviews",
+      "file": "src/app/reviews/page.tsx",
+      "imports": [
+        "platform/db",
+        "search",
+        "catalog",
+        "pack-reviews",
+        "_lib/context"
+      ]
+    },
+    {
+      "path": "/spec",
+      "file": "src/app/spec/page.tsx",
+      "imports": []
+    }
+  ],
+  "workers": [
+    "review_check",
+    "review_publish",
+    "comment_check",
+    "comment_publish",
+    "plugin_discovery"
+  ],
+  "schedules": [
+    "ensureDailyDiscoveryTask"
+  ]
+}

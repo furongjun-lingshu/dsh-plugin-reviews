@@ -1,0 +1,61 @@
+{{define "directory-plugin"}}
+<div>
+  <div class="page-topbar">{{template "directory-back" (dict "href" "/plugins" "label" "返回插件目录")}}
+    <div class="page-topbar-actions">
+      {{template "directory-favorite" (dict "kind" "plugin" "target" .pluginId "user" .user "favorited" .favorited "folder" .folder)}}
+      <button type="button" class="button" {{if .user}}data-directory-open="directory-correct"{{else}}data-directory-signin{{end}}>反馈资料错误</button>
+    </div>
+  </div>
+  {{if .user}}<dialog id="directory-correct" class="panel directory-dialog">
+    <form data-directory-form="correct" data-id="{{.pluginId}}" method="post" class="directory-fields">
+      <h3>反馈资料错误</h3><p class="muted">请填写要改的字段，至少一项。分类属于仓库资料。</p>
+      <label>展示名（当前：{{or .displayName "未设置"}}）<input name="display_name" placeholder="建议改成…"></label>
+      <label>简介（当前：{{or .description "未设置"}}）<textarea name="description" rows="3" placeholder="建议改成…"></textarea></label>
+      <label>说明（必填）<textarea name="reason" rows="3" placeholder="例如：GitHub README 已经改名了" required></textarea></label>
+      <label>参考链接（可选）<input type="url" name="referenceUrl" placeholder="https://github.com/…"></label>
+      <div class="directory-row"><button type="button" data-directory-close class="button">取消</button><button type="submit" class="button primary">提交反馈</button></div>
+    </form>
+  </dialog>{{end}}
+  <header class="plugin-summary">{{template "directory-avatar" (dict "item" . "size" 56)}}
+    <div style="min-width:0"><h1 class="plugin-title">{{or .displayName .repository.fullName}}</h1>
+      <div class="plugin-meta"><span>作者 {{or .authorLogin .ownerLogin "未知"}}</span></div>
+      <div class="plugin-categories">{{range .categories}}<span class="tag site">{{.}}</span>{{else}}<span class="tag site">未分类</span>{{end}}{{template "directory-badges" .}}{{if .repository.isArchived}}<span class="tag warn">已归档</span>{{end}}</div>
+      {{if .topics}}<div class="plugin-topics" aria-label="原始 topics"><span class="plugin-topics-label">原始 topics</span><div class="plugin-topics-row">{{range .topics}}<span class="tag">{{.}}</span>{{end}}</div></div>{{end}}
+      <p class="plugin-desc">{{or .description "暂无简介"}}</p>
+    </div>
+  </header>
+  <div class="twocol read-layout">
+    <section><div class="panel"><div class="section-head"><h2>本站评测（{{len .reviews}}）</h2>
+      {{if .user}}<button type="button" class="button primary" data-directory-draft="{{.pluginId}}">写一篇评测</button>{{end}}
+    </div>
+    {{if not .user}}<p class="muted" style="margin-top:0;font-size:14px">登录后可以在这里写评测。</p>{{end}}
+    {{if .reviews}}<ul class="item-list">{{range .reviews}}<li class="item"><div class="item-body"><h3><a href="/reviews/{{.id}}">{{.title}}</a></h3><div class="list-meta"><span>{{with .updated}}{{date .}}{{else}}时间未知{{end}}</span></div></div></li>{{end}}</ul>
+    {{else}}<p class="empty" style="margin-bottom:0">暂无评测。</p>{{end}}</div></section>
+    <aside><div class="panel"><div class="section-head"><h2>资料来源</h2></div>
+      <dl class="facts"><dt>仓库</dt><dd><a href="{{.repository.htmlUrl}}">{{.repository.fullName}}</a></dd>
+        <dt>子路径</dt><dd><code>{{.pluginPath}}</code></dd>
+        <dt>上游状态</dt><dd>{{if eq .repository.availabilityState "available"}}可访问{{else}}暂不可访问{{end}}{{if .repository.isArchived}} · 已归档{{end}}</dd>
+        <dt>清单版本</dt><dd>{{or .manifestVersion "未知"}}</dd>
+        <dt>资料同步</dt><dd>{{date (or .infoUpdatedAt .updatedAt)}}</dd><dt>仓库更新</dt><dd>{{with .repoUpdatedAt}}{{date .}}{{else}}未知{{end}}</dd>
+      </dl>
+      {{if ne .repository.availabilityState "available"}}<p class="muted" style="margin:12px 0 0;font-size:12px">上游当前不可访问，以上是最后一次成功同步的资料。</p>{{end}}
+    </div></aside>
+  </div>
+  <p class="muted" style="margin-top:24px;font-size:13px"><a href="/feedback?from={{printf "/plugins/%s" .pluginId}}">这一页有问题？反馈给站方</a></p>
+</div>
+{{end}}
+{{define "directory-submit"}}
+<div class="form-page">
+  {{template "directory-back" (dict "href" "/plugins" "label" "返回插件目录")}}<h1>提交插件</h1>
+  {{if not .user}}<div class="notice warn">提交插件需要登录。请使用页面顶部的登录入口。</div>{{end}}
+  <div class="panel" style="margin-top:16px">
+    <form data-directory-form="plugin" method="post">
+      <label for="repo-url">GitHub 仓库链接</label><input id="repo-url" name="url" type="text" placeholder="https://github.com/owner/repo 或带子目录路径" style="width:100%" required>
+      <p class="muted" style="font-size:13px;margin-top:8px">检查要求：仓库可访问、<code>package.json</code> 声明了 <code>dsh.bundle</code>、且引用的配置文件存在。</p>
+      <div class="directory-row"><button type="submit" class="button primary">提交收录</button>
+        <span hidden data-directory-retry>重试会沿用同一个请求，不会产生第二条收录；要换链接请点“重新开始”。<button type="reset" class="link-btn">重新开始</button></span>
+      </div>
+    </form>
+  </div>
+</div>
+{{end}}

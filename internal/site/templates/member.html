@@ -1,0 +1,53 @@
+{{define "member-nav"}}
+<aside class="panel me-side" aria-label="个人中心栏目"><p class="side-title">我的</p><nav class="side-nav">
+<a href="/me" {{if eq . "reviews"}}class="active" aria-current="page"{{end}}>我的评测</a>
+<a href="/me/packs" {{if eq . "packs"}}class="active" aria-current="page"{{end}}>我的整合包</a>
+<a href="/me/posts" {{if eq . "posts"}}class="active" aria-current="page"{{end}}>我的帖子</a>
+<a href="/me/favorites" {{if eq . "favorites"}}class="active" aria-current="page"{{end}}>我的收藏</a>
+<a href="/me/my-plugins" {{if eq . "plugins"}}class="active" aria-current="page"{{end}}>我的插件</a>
+<a href="/me/notifications" {{if eq . "notifications"}}class="active" aria-current="page"{{end}}>我的通知</a>
+<a href="/me/settings" {{if eq . "settings"}}class="active" aria-current="page"{{end}}>个人设置</a>
+</nav></aside>{{end}}
+
+{{define "member-me"}}
+<h1>我的评测</h1><div class="me-layout">{{template "member-nav" "reviews"}}<div>
+<div class="stat-row"><div class="stat"><div class="stat-value">{{.drafts}}</div><div class="stat-label">草稿</div></div><div class="stat"><div class="stat-value">{{.submissions}}</div><div class="stat-label">提交记录</div></div><div class="stat"><div class="stat-value">{{.published}}</div><div class="stat-label">已发布</div></div></div>
+<div class="list-meta" style="margin-bottom:12px">
+<a class="button{{if eq .tab "drafts"}} primary{{end}}" href="/me?tab=drafts{{if .q}}&amp;q={{.q}}{{end}}">草稿</a>
+<a class="button{{if eq .tab "submissions"}} primary{{end}}" href="/me?tab=submissions{{if .q}}&amp;q={{.q}}{{end}}">提交记录</a>
+<a class="button{{if eq .tab "published"}} primary{{end}}" href="/me?tab=published{{if .q}}&amp;q={{.q}}{{end}}">已发布</a></div>
+<form action="/me" method="get" class="search" style="margin-bottom:12px"><input type="hidden" name="tab" value="{{.tab}}"><input type="search" name="q" value="{{.q}}" placeholder="按标题关键词搜索" aria-label="按标题关键词搜索" maxlength="100"><button class="button" type="submit">搜索</button></form>
+<section class="panel"><div class="section-head"><h2>{{if eq .tab "drafts"}}草稿{{else if eq .tab "published"}}已发布{{else}}提交记录{{end}}{{if .q}}（搜索：{{.q}}）{{end}}</h2></div>
+{{if eq .tab "drafts"}}
+<div data-member-import data-limit="{{.limit}}" style="margin-bottom:16px"><div class="list-meta">
+<label class="button file-button">批量导入 Markdown<input type="file" multiple hidden accept=".md,.markdown,.txt,image/png,image/jpeg,image/webp"></label>
+<label class="button file-button">导入文件夹<input type="file" multiple hidden webkitdirectory></label></div>
+<p class="muted">每篇文章创建一份草稿。可同时选择本地图片，支持 PNG、JPEG、WebP，每篇最多 20 张。</p><div aria-live="polite" data-import-results></div></div>
+{{end}}
+{{if .entries}}<form data-member="draft-delete">
+{{if eq .tab "drafts"}}<div class="list-meta"><label><input type="checkbox" data-select-all> 全选</label><button class="button" disabled data-selection>删除所选草稿</button><span class="muted" data-selected>已选 0 项</span></div>{{end}}
+<ul class="item-list">{{range .entries}}<li class="item">
+{{if eq $.tab "drafts"}}<input type="checkbox" name="selected" value="{{.id}}" aria-label="选择 {{or .title "未命名草稿"}}"><div class="item-body"><h3><a href="/me/drafts/{{.id}}">{{or .title "未命名草稿"}}</a></h3><div class="list-meta"><span>保存于 {{date .at}}</span><span>版本 {{.version}}</span>{{if .published}}<span class="tag">已发布{{if .withdrawn}} · 已撤回{{end}}</span>{{end}}</div></div>
+{{else if eq $.tab "submissions"}}<div class="item-body"><h3>{{if .published}}<a href="/reviews/{{.review}}">{{or .title "查看已发布内容"}}</a>{{else}}<span class="muted">{{or .title "尚未公开发布"}}</span>{{end}}</h3>
+<span class="tag">{{if eq .kind "comment_revision"}}评论{{else}}评测{{end}}</span> <span class="tag">{{.state}}</span> {{if .withdrawn}}<span class="tag">已撤回</span>{{end}}<div class="list-meta"><span>{{date .at}}</span><code>{{.id}}</code></div></div>
+{{else}}<div class="item-body"><h3><a href="/reviews/{{.id}}">{{.title}}</a></h3><div class="list-meta"><span>最近更新 {{if .at}}{{date .at}}{{else}}未知{{end}}</span><code>{{.id}}</code></div></div>{{end}}
+</li>{{end}}</ul></form>
+{{else}}<p class="empty">{{if eq .tab "drafts"}}暂无草稿。写评测请到<a href="/plugins">插件目录</a>选一个插件，从它的详情页开始。{{else if eq .tab "published"}}暂无已发布评测。{{else}}暂无提交记录。{{end}}</p>{{end}}
+</section></div></div>{{end}}
+
+{{define "member-posts"}}
+<h1>我的帖子</h1><div class="me-layout">{{template "member-nav" "posts"}}<div>
+<div class="section-head"><div class="list-meta"><a class="tag{{if eq .tab "published"}} site{{end}}" href="/me/posts?tab=published">已发布</a><a class="tag{{if eq .tab "drafts"}} site{{end}}" href="/me/posts?tab=drafts">草稿</a><a class="tag{{if eq .tab "deleted"}} site{{end}}" href="/me/posts?tab=deleted">已删除</a></div><a class="button tonal" href="/forum">去讨论区</a></div>
+{{if .items}}<ul class="item-list">{{range .items}}<li class="item"><div class="item-body">
+{{if eq $.tab "drafts"}}<h3 class="item-title"><a href="/forum/new?draft={{.draftId}}">{{or .title "（无标题草稿）"}}</a></h3><div class="list-meta">{{or .boardName "未选择分区"}} · 上次保存 {{date .updatedAt}}</div>
+{{else}}<h3 class="item-title"><a href="/forum/{{.boardSlug}}/{{.postId}}">{{.title}}</a></h3><div class="list-meta"><span>{{.boardName}}</span><span>{{.replyCount}} 回复</span><span>{{.likeCount}} 赞</span><span>{{date .createdAt}}</span></div>{{end}}</div></li>{{end}}</ul>
+{{else}}<p class="empty">{{if eq .tab "drafts"}}没有草稿。发帖时点「存草稿」，没写完的会留在这儿。{{else if eq .tab "deleted"}}没有已删除的帖子。{{else}}还没有发布帖子。{{end}}</p>{{end}}
+{{if or .has_previous .has_next}}<div class="pagination">{{if .has_previous}}<a href="/me/posts?tab={{.tab}}&amp;page={{.prev}}">上一页</a>{{end}}<span class="muted">第 {{.page}} / {{.total_pages}} 页 · 共 {{.total}} 条</span>{{if .has_next}}<a href="/me/posts?tab={{.tab}}&amp;page={{.next}}">下一页</a>{{end}}</div>{{end}}
+</div></div>{{end}}
+
+{{define "member-notifications"}}
+<h1>我的通知</h1><div class="me-layout">{{template "member-nav" "notifications"}}<div class="panel">
+<div class="section-head"><div class="list-meta"><span class="tag{{if .unreadCount}} site{{end}}">{{.unreadCount}} 条未读</span><a class="tag filter-toggle{{if .unread}} site{{end}}" href="/me/notifications{{if not .unread}}?unread_only=1{{end}}" aria-pressed="{{.unread}}">只看未读</a></div>
+<form data-member="read"><button class="button" {{if not .unreadCount}}disabled{{end}}>全部标为已读</button></form></div>
+{{if .items}}<ul class="item-list">{{range .items}}<li class="notice{{if .readAt}} quiet{{end}}"><div class="section-head"><strong>{{.actorNickname}} {{.label}}</strong><span class="muted">{{date .createdAt}}</span></div><p>{{.excerpt}}</p><div class="list-meta">{{if .href}}<a class="link-btn" href="{{.href}}">查看详情</a>{{end}}{{if not .readAt}}<form data-member="read" data-id="{{.id}}"><button class="link-btn muted">标为已读</button></form>{{end}}</div></li>{{end}}</ul>{{else}}<p class="empty">{{if .unread}}没有未读通知。{{else}}暂无通知。{{end}}</p>{{end}}
+</div></div>{{end}}

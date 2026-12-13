@@ -1,0 +1,63 @@
+{{define "directory-new"}}
+<h1>{{if .prior}}发布新版本{{else}}新建整合包{{end}}</h1>
+<div class="me-layout">{{template "member-nav" "packs"}}<div>
+  <p class="muted" style="margin-top:0">发布即冻结：名称、用途、说明、DSH 版本、配置模板、实测声明与插件清单都会随版本保存下来。之后改内容请<a href="/me/packs">发布新版本</a>。</p>
+  {{if or .prior .plugins}}{{template "directory-editor" .}}{{else}}<p class="empty">你还没有收藏插件。先到<a href="/plugins">插件目录</a>收藏几个插件，再回来创建整合包。</p>{{end}}
+</div></div>
+{{end}}
+{{define "directory-edit"}}
+<h1>编辑整合包</h1><p style="margin-top:0"><a href="/me/packs">← 返回我的整合包</a></p>
+{{if .editable}}{{template "directory-editor" .}}{{else}}<p class="empty">只有未上传或被拒绝的版本可以编辑；已提交/已发布版本请发布新版本。</p>{{end}}
+{{end}}
+{{define "directory-item"}}{{$target:=or .installTarget (dict)}}
+<li data-plugin="{{.pluginId}}" data-folder="{{.folderId}}" style="padding:10px 0;border-top:1px solid var(--md-sys-color-outline-variant,#DBE1EA)">
+  <label class="directory-row"><input type="checkbox" data-chosen {{if .pluginVersion}}checked{{end}}><strong>{{or .displayName .repositoryFullName}}{{if ne .pluginPath "."}} / {{.pluginPath}}{{end}}</strong></label>
+  <div data-options {{if not .pluginVersion}}hidden{{end}} class="directory-fields" style="margin-top:8px">
+    <div class="directory-row">
+      <input data-key="version" data-source="{{.pluginVersion.source}}" value="{{.pluginVersion.value}}" maxlength="100" placeholder="插件版本（留空 = 未知，不生成 npm 命令）">
+      <input data-key="purpose" value="{{.purpose}}" maxlength="200" placeholder="它在组合里的作用（可选）">
+    </div>
+    <select data-key="kind" aria-label="安装目标">
+      <option value="unknown">安装目标：待核实</option>
+      <option value="npm" {{if eq $target.kind "npm"}}selected{{end}}>npm（包名 + 明确版本）</option>
+      <option value="github" {{if eq $target.kind "github"}}selected{{end}}>GitHub（仓库 + 完整提交）</option>
+    </select>
+    <div data-kind="npm" class="directory-row" {{if ne $target.kind "npm"}}hidden{{end}}>
+      <input data-key="packageName" value="{{$target.packageName}}" placeholder="包名，如 dsh-memory">
+      <input data-key="npmVersion" value="{{$target.version}}" placeholder="明确版本，如 0.9.6">
+    </div>
+    <div data-kind="github" class="directory-row" {{if ne $target.kind "github"}}hidden{{end}}>
+      <input data-key="repository" value="{{$target.repository}}" placeholder="owner/repo">
+      <input data-key="commit" value="{{$target.commit}}" placeholder="完整提交 SHA">
+      <input data-key="path" value="{{$target.pluginPath}}" placeholder="子目录（可选）">
+    </div>
+    <input data-key="sourceUrl" value="{{.sourceUrl}}" maxlength="500" placeholder="来源链接（可选）">
+  </div>
+</li>
+{{end}}
+{{define "directory-editor"}}
+{{$p:=or .prior (dict)}}
+<form method="post" data-directory-editor data-release="{{if .editable}}{{$p.releaseId}}{{end}}" data-pack="{{$p.packId}}" data-autosave="{{.autosave}}">
+  <section class="panel directory-fields"><div class="section-head"><h2>基本信息</h2></div>
+    <label>名称（1–80 字）<input type="text" name="title" maxlength="80" value="{{$p.title}}" required></label>
+    <label>用途说明（1–2000 字）<textarea name="purpose" rows="2" maxlength="2000" required>{{$p.purpose}}</textarea></label>
+    <label>组合使用说明（Markdown）<textarea name="bodyMarkdown" rows="8" maxlength="200000" required>{{$p.bodyMarkdown}}</textarea></label>
+    <label>DSH 版本（留空 = 未知）<input type="text" name="dshVersion" value="{{$p.dshVersion.value}}" data-source="{{$p.dshVersion.source}}" maxlength="100" placeholder="例如 1.2.0；留空表示未知"></label>
+    <label>配置模板（可选）<textarea name="configTemplate" rows="4" maxlength="20000" placeholder="只放占位符，不要写真实密钥">{{$p.configTemplate}}</textarea></label>
+    <label>实测声明<select name="testStatus"><option value="untested">未实测</option><option value="tested" {{if eq $p.testStatus "tested"}}selected{{end}}>作者已实测</option></select></label>
+    <div class="directory-fields" data-tested {{if ne $p.testStatus "tested"}}hidden{{end}}>
+      <label>测试任务<input type="text" name="testTask" value="{{$p.testTask}}" maxlength="2000" placeholder="测试任务（必填）"></label>
+      <label>测试结果<textarea name="testResult" rows="2" maxlength="2000" placeholder="测试结果（必填）">{{$p.testResult}}</textarea></label>
+    </div>
+  </section>
+  <section class="panel"><div class="section-head"><h2>插件清单（<span data-count>{{if $p}}{{len $p.items}}{{else}}0{{end}}</span>）</h2></div>
+    {{if .folders}}<label>从收藏夹加入<select name="folder" style="width:100%">{{range .folders}}<option value="{{.folderId}}">{{.name}}（{{.count}}）</option>{{end}}</select></label>{{end}}
+    <ul style="list-style:none;padding:0;margin:0">{{range $p.items}}{{template "directory-item" .}}{{end}}{{range .plugins}}{{template "directory-item" .}}{{end}}</ul>
+  </section>
+  <div class="directory-row" style="margin-top:12px">
+    {{if .editable}}<button type="submit" class="button primary">保存并返回</button><button type="submit" value="stay" class="button">立即保存</button>
+    {{else}}<button type="submit" class="button primary">{{if $p}}创建新版本草稿{{else}}发布第 1 版{{end}}</button><span class="muted">先保存为草稿，再到「我的整合包」提交审核。发布后内容即冻结；改内容要再发新版本。</span>{{end}}
+    <span class="muted" role="status" data-save-status></span>
+  </div>
+</form>
+{{end}}

@@ -1,0 +1,121 @@
+{{define "forum-upload"}}
+<div style="margin-top:6px">
+  <input type="file" data-forum-file accept="image/png,image/jpeg,image/webp" hidden>
+  <button type="button" class="link-btn" data-forum-upload>插入图片</button>
+  <span class="muted" style="font-size:12px" data-forum-file-status role="status"></span>
+</div>
+{{end}}
+
+{{define "forum-reply-form"}}
+<form method="post" data-forum-form="reply" data-parent="{{.}}" {{if .}}id="form-{{.}}" hidden{{end}}>
+  <textarea name="bodyMd" required maxlength="10000" rows="{{if .}}2{{else}}4{{end}}" aria-label="回复内容" placeholder="{{if .}}回复这条回复…{{else}}写下你的回复…{{end}}"></textarea>
+  {{if not .}}{{template "forum-upload"}}{{end}}
+  <div style="display:flex;gap:8px;margin-top:8px"><button class="button">发表回复</button>{{if .}}<button type="button" class="link-btn muted" data-forum-cancel-reply>取消</button>{{end}}</div>
+</form>
+{{end}}
+
+{{define "forum-new"}}
+{{if .selected}}
+<p style="margin-top:0"><a href="/forum/{{.selected.slug}}">← 返回「{{.selected.name}}」</a></p>
+<h1>发帖</h1>
+<p class="muted" style="margin-top:0">支持 Markdown，可以插入图片。发帖前请确认内容符合该分区的主题。</p>
+{{if .mustReselect}}<p class="notice">原草稿所在的分区已不可发帖，请重新选择分区。</p>{{end}}
+<form class="panel" method="post" data-forum-form="new" data-draft="{{with .draft}}{{.draftId}}{{end}}">
+  {{range .draft.fileIds}}<input type="hidden" name="attachmentIds" value="{{.}}">{{end}}
+  <div style="margin-bottom:12px" {{if and (eq (len .boards) 1) (not .mustReselect)}}hidden{{end}}>
+    <label for="forum-board">分区</label>
+    <select id="forum-board" name="boardSlug" required {{if and .draft (not .mustReselect)}}disabled{{end}}>
+      {{if .mustReselect}}<option value="" selected disabled>请选择分区</option>{{end}}
+      {{range .boards}}<option value="{{.slug}}" data-id="{{.boardId}}" {{if and (not $.mustReselect) (eq .slug $.selected.slug)}}selected{{end}}>{{.name}}</option>{{end}}
+    </select>
+  </div>
+  {{template "forum-fields" .draft}}
+  {{template "forum-upload"}}
+  <div style="display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap">
+    <button class="button" value="publish">发布</button>
+    <button class="button secondary" formnovalidate value="save">{{if .draft}}更新草稿{{else}}存草稿{{end}}</button>
+    <a class="muted" style="font-size:12px" href="/me/posts?tab=drafts" data-forum-saved role="status"></a>
+  </div>
+</form>
+{{else}}
+<p style="margin-top:0"><a href="/forum">← 返回讨论区</a></p><h1>发帖</h1>
+<p class="empty">你当前没有可以发帖的分区。可以<a href="/forum/applications">申请新建分区</a>，或联系分区区长。</p>
+{{end}}
+{{end}}
+
+{{define "forum-fields"}}
+<div style="margin-bottom:12px">
+  <label for="forum-title">标题</label>
+  <input id="forum-title" name="title" type="text" maxlength="120" required placeholder="一句话说清楚要聊什么" value="{{.title}}">
+  <span class="muted" data-forum-counter="title" style="font-size:12px"></span>
+</div>
+<div style="margin-bottom:12px">
+  <label for="forum-body">正文（支持 Markdown）</label>
+  <textarea id="forum-body" name="bodyMd" required maxlength="20000" rows="12" placeholder="想说什么就写在这儿。可以用 # 标题、- 列表、**加粗**。">{{.bodyMd}}</textarea>
+  <span class="muted" data-forum-counter="bodyMd" style="font-size:12px"></span>
+</div>
+{{end}}
+
+{{define "forum-edit"}}
+<p style="margin-top:0"><a href="/forum/{{.boardSlug}}/{{.postId}}">← 返回帖子</a></p>
+<h1>编辑帖子</h1>
+<form class="panel" method="post" data-forum-form="edit" data-post="{{.postId}}" data-slug="{{.boardSlug}}">
+  {{template "forum-fields" .}}
+  <button class="button">保存修改</button> <a class="link-btn muted" href="/forum/{{.boardSlug}}/{{.postId}}">取消</a>
+</form>
+{{end}}
+
+{{define "forum-application-label"}}{{if eq . "approved"}}已通过{{else if eq . "rejected"}}已拒绝{{else}}待审核{{end}}{{end}}
+
+{{define "forum-applications"}}
+<p style="margin-top:0"><a href="/forum">← 返回讨论区</a></p>
+<h1>申请新建分区</h1>
+<p class="muted" style="margin-top:0">审核通过后你会成为该分区区长，可以管理发帖权限、置顶与删除。请说明为什么需要这个分区。</p>
+<form method="post" class="panel" data-forum-form="application">
+  <div style="margin-bottom:12px"><label for="app-name">分区名称</label><input type="text" id="app-name" name="name" required maxlength="60" placeholder="例如：机械键盘"></div>
+  <div style="margin-bottom:12px"><label for="app-slug">标识（进网址用，只能小写字母、数字与连字符）</label><input type="text" id="app-slug" name="slug" required maxlength="60" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="例如：keyboards"></div>
+  <div style="margin-bottom:12px"><label for="app-desc">一句话说明（可选）</label><input type="text" id="app-desc" name="description" maxlength="500" placeholder="这个分区是聊什么的"></div>
+  <div style="margin-bottom:12px"><label for="app-reason">申请理由</label><textarea id="app-reason" name="reason" required maxlength="1000" rows="5" placeholder="为什么需要单独开一个分区？站内相关讨论有多少？你打算怎么管理？"></textarea>
+  <span class="muted" data-forum-counter="reason" style="font-size:12px"></span></div>
+  <button class="button">提交申请</button>
+</form>
+<section style="margin-top:24px" id="my-applications">
+  <h2 style="font-size:17px">我的申请（{{len .items}}）</h2>
+  {{if .items}}<ul class="item-list">{{range .items}}
+  <li class="item"><div class="item-body">
+    <h3>{{if eq .status "approved"}}<a href="/forum/{{.slug}}">{{.name}}</a>{{else}}{{.name}}{{end}} <span class="muted" style="font-size:12px">/{{.slug}}</span>
+    <span class="tag{{if eq .status "approved"}} site{{else if eq .status "pending"}} warn{{end}}">{{template "forum-application-label" .status}}</span></h3>
+    <div class="list-meta"><span>提交于 {{date .createdAt}}</span>{{with .reviewedAt}}<span>审核于 {{date .}}</span>{{end}}</div>
+    {{with .reviewNote}}<p style="margin:6px 0 0;font-size:13px"><strong>审核意见：</strong>{{.}}</p>{{end}}
+  </div></li>{{end}}</ul>{{else}}<p class="empty">还没有提交过申请。</p>{{end}}
+</section>
+{{end}}
+
+{{define "forum-admin"}}
+<p style="margin-top:0"><a href="/admin">← 返回后台</a></p>
+<h1>讨论区 · 分区申请</h1>
+<div style="display:flex;gap:8px;margin-bottom:16px">
+  <a href="/admin/forum" class="tag{{if eq .status "pending"}} site{{end}}">待审核</a>
+  <a href="/admin/forum?status=approved" class="tag{{if eq .status "approved"}} site{{end}}">已通过</a>
+  <a href="/admin/forum?status=rejected" class="tag{{if eq .status "rejected"}} site{{end}}">已拒绝</a>
+</div>
+{{if .items}}<ul class="item-list">{{range .items}}
+  <li class="item" style="display:block"><div class="item-body">
+    <h3>{{.name}} <span class="muted" style="font-size:12px">/{{.slug}}</span></h3>
+    <div class="list-meta"><span>申请人：{{.applicantNickname}}</span><span>{{date .createdAt}}</span></div>
+    {{with .description}}<p style="margin:6px 0;font-size:13px">{{.}}</p>{{end}}
+    <p style="margin:6px 0;font-size:13px;white-space:pre-wrap"><strong>申请理由：</strong>{{.reason}}</p>
+    {{with .reviewNote}}<p class="muted" style="margin:6px 0;font-size:13px">审核意见：{{.}}</p>{{end}}
+    {{if eq .status "pending"}}<form method="post" data-forum-form="review" data-id="{{.applicationId}}">
+      <textarea name="note" rows="2" maxlength="1000" aria-label="审核意见" placeholder="审核意见（拒绝时必填，会发给申请人）"></textarea>
+      <button class="button" value="approve">通过</button> <button class="button tonal" value="reject">拒绝</button>
+    </form>{{end}}
+  </div></li>
+{{end}}</ul>{{else}}<p class="empty">没有{{template "forum-application-label" .status}}的申请。</p>{{end}}
+{{if or .has_previous .has_next}}<nav class="pagination">
+  {{if .has_previous}}<a href="/admin/forum?status={{.status}}&amp;page={{.previous}}">上一页</a>{{end}}
+  <span class="muted">第 {{.page}} / {{.total_pages}} 页</span>
+  {{if .has_next}}<a href="/admin/forum?status={{.status}}&amp;page={{.next}}">下一页</a>{{end}}
+</nav>{{end}}
+<p class="muted" style="margin-top:24px;font-size:13px"><a href="/forum">去讨论区看看</a></p>
+{{end}}

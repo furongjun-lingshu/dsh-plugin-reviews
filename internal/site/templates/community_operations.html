@@ -1,0 +1,30 @@
+{{define "community-operations"}}
+<div class="community"><a href="/admin">← 返回管理后台</a><h1>操作记录</h1><p class="muted">只读记录，按时间从新到旧排列。</p>
+<nav class="filters"><a href="/admin/operations" {{if not .decisions}}class="active"{{end}}>操作日志</a><a href="?view=decisions" {{if .decisions}}class="active"{{end}}>审核决定</a></nav>
+{{if not .decisions}}<form class="cm-row" method="get"><label>操作类型<select name="action"><option value="">全部操作</option>{{range .actionTypes}}<option value="{{.type}}" {{if eq .type $.action}}selected{{end}}>{{.type}}（{{.count}}）</option>{{end}}</select></label>
+<label>操作人<select name="actor"><option value="">全部操作人</option>{{range .actors}}{{$id := or .actor_user_id "system"}}<option value="{{$id}}" {{if eq $id $.actor}}selected{{end}}>{{or .nickname .actor_user_id "系统"}}（{{.c}}）</option>{{end}}</select></label><button class="button">筛选</button><a href="/admin/operations">重置</a></form>{{end}}
+<p class="muted">共 {{.total}} 条</p><div class="panel cm-scroll">
+{{if .items}}<table><thead><tr><th>时间</th><th>操作人</th>{{if .decisions}}<th>阶段 / 结果</th><th>提交</th>{{else}}<th>操作类型</th><th>对象</th>{{end}}<th>原因</th></tr></thead><tbody>
+{{range .items}}<tr><td>{{date .created_at}}</td><td>{{or .actor_nickname .actor_kind "系统"}}</td>
+{{if $.decisions}}<td>{{.stage}} / {{.result}}</td><td>{{if .review_id}}<a href="/reviews/{{.review_id}}">{{or .title "（评测）"}}</a>{{else}}<code>{{.submission_id}}</code>{{end}}<br>{{.stageLabel}}</td>
+{{else}}<td><code>{{.action_type}}</code></td><td>{{.target_type}}<br>{{if .href}}<a href="{{.href}}">{{.target_id}}</a>{{else}}{{.target_id}}{{end}}</td>{{end}}
+<td>{{.reason}}{{with .changes}}<details><summary>变更详情</summary><pre class="cm-pre">{{.}}</pre></details>{{end}}</td></tr>{{end}}</tbody></table>{{else}}<p class="empty">没有符合条件的记录。</p>{{end}}</div>
+{{template "community-pager" .}}</div>{{end}}
+
+{{define "community-mode"}}{{if eq . "dry_run"}}预演{{else}}正式导入{{end}}{{end}}
+{{define "community-imports"}}
+<div class="community"><a href="/admin">← 返回管理后台</a><h1>插件清单导入</h1><p class="muted">预演只检查，不写入插件目录。每轮与自动发现共用请求预算，未处理的条目留到下一轮。</p>
+<section class="panel"><h2>新建批次</h2><form method="post" data-cm="createBatch">
+<label>仓库清单<textarea required name="manifest" rows="8" placeholder="https://github.com/owner/repo"></textarea></label><small class="muted">一行一个仓库链接，或使用带表头的 CSV：url,path,note。空行和 # 开头的行会被忽略。</small>
+<div class="cm-row"><label><input type="radio" name="mode" value="dry_run" checked>预演</label><label><input type="radio" name="mode" value="apply">正式导入</label><button class="button primary">创建批次</button></div></form></section>
+<section class="panel cm-scroll"><h2>历史批次</h2>{{if .}}<table><thead><tr><th>创建时间</th><th>创建人</th><th>模式</th><th>总数</th><th>待处理</th><th>失败</th><th>操作</th></tr></thead><tbody>
+{{range .}}<tr><td>{{date .At}}</td><td>{{.Name}}</td><td>{{template "community-mode" .Mode}}</td><td>{{.Total}}</td><td>{{.Pending}}</td><td>{{.Failed}}</td><td><a href="/admin/imports/{{.ID}}">查看</a></td></tr>{{end}}</tbody></table>{{else}}<p class="empty">暂无导入批次。</p>{{end}}</section></div>{{end}}
+
+{{define "community-batch"}}
+<div class="community"><a href="/admin/imports">← 返回导入列表</a><h1>导入批次</h1>
+<div class="list-meta"><span class="tag site">{{template "community-mode" .mode}}</span><span>{{.name}} · {{date .createdAt}}</span><span>共 {{len .items}} 项</span><span>已完成 {{index .totals "done"}}</span><span>失败 {{index .totals "failed"}}</span><span>待处理 {{index .totals "pending"}}</span></div>
+{{with .info.problems}}<details class="panel" open><summary>清单提示（{{len .}}）</summary><ul>{{range .}}<li>第 {{.line}} 行：{{.message}}</li>{{end}}</ul></details>{{end}}
+<form method="post" data-cm="runBatch" data-id="{{.id}}" class="panel cm-scroll"><div class="cm-row">{{if .totals.pending}}<button value="" class="button primary">运行一轮</button>{{else}}<strong>本批次已处理完毕</strong>{{end}}<a href="/admin/imports/{{.id}}">刷新</a></div>
+<table><thead><tr><th>行</th><th>仓库 / 子路径</th><th>状态</th><th>结果</th><th>操作</th></tr></thead><tbody>
+{{range .items}}<tr><td>{{.line}}</td><td><a href="{{.url}}" target="_blank" rel="noreferrer noopener">{{or .key .url}}</a>{{with .note}}<p class="muted">{{.}}</p>{{end}}</td>
+<td>{{if eq .state "pending"}}待处理{{else if eq .state "failed"}}失败{{else}}完成{{end}}</td><td>{{.message}}{{with .plugin}} <a href="/plugins/{{.}}">查看插件</a>{{end}}</td><td><button class="button" value="{{.id}}">{{if eq .state "pending"}}处理此项{{else}}重试{{end}}</button></td></tr>{{end}}</tbody></table></form></div>{{end}}

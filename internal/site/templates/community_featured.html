@@ -1,0 +1,54 @@
+{{define "community-pager"}}{{if or .has_previous .has_next}}<nav class="pagination" aria-label="分页">{{if .has_previous}}<a class="button" href="{{.previous}}">上一页</a>{{end}}<span>第 {{.page}} / {{or .total_pages 1}} 页</span>{{if .has_next}}<a class="button" href="{{.next}}">下一页</a>{{end}}</nav>{{end}}{{end}}
+{{define "community-featured"}}
+<div class="community">
+ <div class="section-head"><h1>精选</h1><div class="cm-row">
+ {{if .admin}}<a href="/admin/featured">管理精选</a>{{end}}
+ {{if .loggedIn}}<button type="button" class="button" data-subscribe aria-pressed="{{.subscribed}}">{{if .subscribed}}已订阅 · 取消订阅{{else}}订阅精选{{end}}</button>{{else}}<a class="button" href="/onboarding?returnTo=/featured">登录后订阅</a>{{end}}
+ </div></div>
+ {{if .items}}<ul class="item-list">{{range .items}}<li class="item"><div class="item-body"><div class="item-head"><span class="tag site">第 {{.issueNumber}} 期</span><div class="item-main">
+ <h3 class="item-title"><a href="/featured/{{.issueNumber}}">{{.title}}</a></h3><p class="muted">{{.theme}}</p>
+ <div class="list-meta"><span>{{.itemCount}} 个插件</span><span>{{date .publishedAt}}</span></div>
+ </div></div></div></li>{{end}}</ul>{{else if .has_previous}}<p class="empty">您输入的页面不存在（共 {{or .total_pages 1}} 页）。<a href="/featured">回到第 1 页</a></p>{{else}}<p class="empty">还没有精选专栏。</p>{{end}}
+ {{template "community-pager" .}}
+</div>{{end}}
+
+{{define "community-issue"}}
+<div class="community"><div class="section-head"><a href="/featured">← 返回精选</a>{{if .admin}}<a href="/admin/featured/{{.issueNumber}}/edit">编辑本期</a>{{end}}</div>
+ <header class="article-head"><div class="article-meta"><span class="tag site">第 {{.issueNumber}} 期</span>{{if .publishedAt}}<span>{{date .publishedAt}}</span>{{else}}<span class="tag warn">草稿（仅管理员可见）</span>{{end}}</div>
+ <h1 class="article-title">{{.title}}</h1><p class="muted">主题：{{.theme}}</p></header>
+ {{with .prefaceMarkdown}}<section class="panel" aria-label="本期前言"><div class="review-body">{{md .}}</div></section>{{end}}
+ <section class="panel" aria-label="本期精选插件"><h2>本期插件（{{len .items}}）</h2><ol class="featured-list cm-list">
+ {{range .items}}<li class="featured-item"><span class="icon" aria-hidden="true">{{with .plugin.ownerAvatarUrl}}<img loading="lazy" alt="" src="{{.}}" referrerpolicy="no-referrer">{{else}}<span class="icon-fallback">{{.initial}}</span>{{end}}</span>
+ <div class="item-main"><div class="cm-row"><strong><a href="/plugins/{{.pluginId}}">{{or .plugin.displayName .plugin.repositoryFullName}}</a></strong><small class="muted">{{.plugin.repositoryFullName}}{{if and .plugin.pluginPath (ne .plugin.pluginPath ".")}} / {{.plugin.pluginPath}}{{end}}</small>
+ {{if .plugin.isArchived}}<span class="tag warn">已归档</span>{{end}}{{if ne .plugin.availabilityState "available"}}<span class="tag warn">暂不可访问</span>{{end}}{{with .recommendedVersion}}<span class="tag">推荐版本 {{.}}</span>{{end}}</div>
+ <p>{{.summary}}</p><p class="muted">推荐理由：{{.reason}}</p><div class="list-meta"><span>评分 <strong>{{.score}}</strong>/100</span><span>编辑评分</span>
+ {{with .detailUrl}}<a href="{{.}}" target="_blank" rel="nofollow noreferrer noopener">查看详细内容（官方测试集，外部链接） ↗</a>{{end}}</div></div></li>
+ {{else}}<li class="empty">尚未添加插件。</li>{{end}}</ol><p class="muted">评分为编辑依据插件功能性给出的主观判断，不代表官方认证。</p></section>
+</div>{{end}}
+
+{{define "community-issue-fields"}}
+<label>标题<input name="title" maxlength="80" required value="{{.title}}"></label>
+<label>主题<input name="theme" maxlength="200" required value="{{.theme}}"></label>
+<label>前言（Markdown）<textarea name="prefaceMd" maxlength="20000" rows="6">{{.prefaceMarkdown}}</textarea></label>
+{{end}}
+{{define "community-featured-admin"}}
+<div class="community"><a href="/admin">← 返回管理后台</a><h1>精选专栏</h1><p class="muted">创建草稿后添加插件和评分。发布后读者可在<a href="/featured">精选</a>看到。</p>
+<section class="panel"><h2>新建一期</h2><form method="post" data-cm="createIssue">{{template "community-issue-fields" dict}}<div><button class="button primary">创建草稿并编辑</button></div></form></section>
+<section class="panel"><h2>全部期（{{len .items}}）</h2>{{if .items}}<div class="cm-scroll"><table><thead><tr><th>期号</th><th>标题</th><th>状态</th><th>插件</th><th>更新时间</th><th>操作</th></tr></thead><tbody>
+{{range .items}}<tr><td>第 {{.issueNumber}} 期</td><td>{{.title}}</td><td>{{if .publishedAt}}已发布{{else}}草稿{{end}}</td><td>{{.itemCount}}</td><td>{{date .updatedAt}}</td><td><div class="cm-row"><a href="/admin/featured/{{.issueNumber}}/edit">编辑</a><a href="/featured/{{.issueNumber}}">{{if .publishedAt}}查看{{else}}预览{{end}}</a>{{if not .publishedAt}}<button type="button" class="button" data-delete-issue="{{.issueNumber}}">删除草稿</button>{{end}}</div></td></tr>{{end}}</tbody></table></div>{{else}}<p class="empty">尚未创建专栏。</p>{{end}}</section></div>{{end}}
+
+{{define "community-issue-item"}}
+<fieldset data-plugin="{{.pluginId}}"><legend>{{or .plugin.displayName .plugin.repositoryFullName "插件"}}</legend><div class="cm-row"><button class="button" type="button" data-move="up">上移</button><button class="button" type="button" data-move="down">下移</button><button class="button" type="button" data-move="remove">移除</button></div>
+<label>简述<input name="summary" maxlength="200" required value="{{.summary}}"></label><label>推荐理由<textarea name="reason" rows="3" maxlength="1000" required>{{.reason}}</textarea></label>
+<div class="cm-grid"><label>评分（0–100）<input name="score" type="number" min="0" max="100" required value="{{.score}}"></label><label>推荐版本<input name="recommendedVersion" maxlength="40" value="{{.recommendedVersion}}"></label></div>
+<label>测试集链接（可选）<input type="url" name="detailUrl" maxlength="2000" placeholder="https://" value="{{.detailUrl}}"></label></fieldset>
+{{end}}
+{{define "community-editor"}}
+<div class="community"><div class="section-head"><h1>编辑第 {{.issueNumber}} 期</h1><a href="/admin/featured">← 返回精选管理</a></div>
+<form method="post" data-cm="editIssue" data-issue="{{.issueNumber}}" data-version="{{.stateVersion}}"><section class="panel">{{template "community-issue-fields" .}}</section>
+<section class="panel"><h2>插件清单（<span data-count>{{len .items}}</span>）</h2><p class="muted">按展示顺序添加，最多 40 个。发布前需填写前言并添加至少一个插件。</p>
+<div data-items>{{range .items}}{{template "community-issue-item" .}}{{end}}</div>
+<template id="cm-item">{{template "community-issue-item" dict}}</template>
+<div class="cm-row"><input type="search" aria-label="搜索插件" placeholder="插件名或仓库名" data-query><button type="button" class="button" data-find="search">搜索插件</button><button type="button" class="button" data-find="favorites">从收藏添加</button></div>
+<div class="cm-row" data-picks aria-live="polite"></div></section>
+<div class="cm-row"><button class="button primary" value="save">保存修改</button><a href="/featured/{{.issueNumber}}" rel="noopener" target="_blank">预览已保存版本 ↗</a>{{if not .publishedAt}}<button class="button" value="publish">保存并发布</button>{{else}}<span class="tag site">已发布 · 保存后立即生效</span>{{end}}</div></form></div>{{end}}

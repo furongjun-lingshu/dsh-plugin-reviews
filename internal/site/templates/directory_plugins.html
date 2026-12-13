@@ -1,0 +1,53 @@
+{{define "directory-pagination"}}
+{{if .multiple}}<div class="pagination">
+  {{if .prev}}<a href="{{.prev}}" class="button">← 上一页</a>{{else}}<span class="button" aria-disabled="true">← 上一页</span>{{end}}
+  {{if .groups}}<form action="/plugins" method="get" style="display:flex;align-items:center;gap:6px">
+    {{range $k,$v:=.params}}<input type="hidden" name="{{$k}}" value="{{$v}}">{{end}}
+    <label for="directory-page" class="muted" style="font-size:13px">跳转到</label>
+    <input class="page-jump-input" id="directory-page" type="number" name="page" min="1" max="{{.total_pages}}" value="{{.page}}" required>
+    <span class="muted" style="font-size:13px">/ {{.total_pages}} 页</span><button type="submit" class="button">跳转</button>
+  </form>{{else}}<span class="page-now">{{.page}} / {{.total_pages}}</span>{{end}}
+  {{if .next}}<a href="{{.next}}" class="button">下一页 →</a>{{else}}<span class="button" aria-disabled="true">下一页 →</span>{{end}}
+</div>{{end}}
+{{end}}
+{{define "directory-badges"}}<span class="tag">{{.tier}}</span><span class="tag{{if .securityAudit}} site{{end}}">{{.audit}}</span>{{if .featured}}<span class="tag site" title="被 {{.featured}} 期精选推荐过">精选 ×{{.featured}}</span>{{end}}{{end}}
+{{define "directory-repo"}}{{.repositoryFullName}}{{if ne .pluginPath "."}} / {{.pluginPath}}{{end}}{{end}}
+{{define "directory-plugins"}}
+<div><div class="section-head"><h1 style="margin:0">插件目录</h1><a href="/plugins/new" class="button primary">提交插件</a></div>
+<div class="catalog-layout">
+  {{if .categories}}<aside class="panel" aria-label="用途分类"><p class="side-title">用途分类</p><nav class="side-nav">
+    <a href="{{.all}}" {{if not .params.cat}}class="active"{{end}}><span>全部</span></a>
+    {{range .categories}}<a href="{{.href}}" {{if .active}}class="active"{{end}} title="{{if eq .slug "__none__"}}没有命中任何分类的插件（去后台补映射）{{else}}覆盖 {{.repositoryCount}} 个仓库 / {{.pluginCount}} 个插件{{end}}"><span class="truncate">{{.label}}</span><span class="count">{{.repositoryCount}}</span></a>{{end}}
+  </nav></aside>{{end}}
+  <section data-total="{{.total}}" data-page="{{.page}}" data-total-pages="{{.total_pages}}">
+    <div class="panel">
+      <form action="/plugins" method="get" class="search">
+        <input type="search" name="q" value="{{.params.q}}" placeholder="搜插件名、作者仓库或简介" aria-label="搜索插件">
+        {{range $k,$v:=.params}}{{if ne $k "q"}}<input type="hidden" name="{{$k}}" value="{{$v}}">{{end}}{{end}}
+        {{template "directory-search" "搜索"}}
+      </form>
+      <div class="filters filter-groups" style="margin-top:var(--space-3)">
+        {{range .groups}}<div class="filter-group"><span class="group-label">{{.name}}：</span>
+          {{range .links}}<a href="{{.href}}" {{if .active}}class="active"{{end}} {{if eq .key "dir"}}aria-label="按{{if .value}}正{{else}}逆{{end}}序排序" title="{{if .value}}正{{else}}逆{{end}}序"{{end}}>{{.text}}</a>{{end}}
+        </div>{{end}}
+      </div>
+    </div>
+    <div class="panel" style="margin-top:var(--space-4)">
+      {{if .outside}}<p class="empty" style="margin-bottom:0">您输入的页面不存在（共 {{.total_pages}} 页）。</p><p style="margin:8px 0 0"><a href="{{.first}}">回到第 1 页</a></p>
+      {{else if .items}}<ul class="item-list">{{range .items}}
+        <li class="item">{{template "directory-avatar" (dict "item" . "size" 42)}}
+          <div class="item-body"><h3 class="truncate"><a href="/plugins/{{.pluginId}}">{{if .displayName}}{{.displayName}}{{else}}{{template "directory-repo" .}}{{end}}</a>{{if .displayName}}<span class="muted"> · {{template "directory-repo" .}}</span>{{end}}</h3>
+            <p class="clamp-2">{{or .description "暂无简介"}}</p>
+            <div>{{if .categories}}{{range $i,$c:=.categories}}{{if lt $i 6}}<span class="tag site">{{$c}}</span>{{end}}{{end}}{{else if .topics}}{{range $i,$t:=.topics}}{{if lt $i 3}}<span class="tag">{{$t}}</span>{{end}}{{end}}{{else}}<span class="tag">未分类</span>{{end}}
+              <span class="tag">{{template "directory-count" .}}</span>{{template "directory-badges" .}}
+              {{if .isArchived}}<span class="tag warn">已归档</span>{{end}}{{if ne .availabilityState "available"}}<span class="tag warn">仓库暂不可访问</span>{{end}}</div>
+            <div class="list-meta plugin-card-meta" style="margin-top:6px"><span>作者 {{or .authorLogin .ownerLogin "未知"}}</span><span>资料更新 {{date (or .infoUpdatedAt .updatedAt)}}</span><span>仓库更新 {{with .repoUpdatedAt}}{{date .}}{{else}}未知{{end}}</span></div>
+          </div>
+        </li>{{end}}
+      </ul>{{template "directory-pagination" .}}
+      {{else if .unfiltered}}<p class="empty" style="margin-bottom:0">没有符合当前条件的条目（目录里共有 {{.unfiltered}} 个）。<a href="/plugins">清除全部条件</a>。</p>
+      {{else}}<p class="empty" style="margin-bottom:0">目录当前为空，还没有任何插件被收录。可以从 <a href="/plugins/new">提交插件</a> 开始。</p>{{end}}
+    </div>
+  </section>
+</div></div>
+{{end}}

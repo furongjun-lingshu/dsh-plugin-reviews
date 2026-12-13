@@ -1,0 +1,61 @@
+// Browser-native ES module. No frontend build or runtime dependency.
+export async function api(path, method = 'GET', body) {
+  const url = new URL(path, location.href);
+  if (url.origin !== location.origin || !url.pathname.startsWith('/api/')) throw new Error('无效的接口地址。');
+  const options = { method, credentials: 'same-origin', cache: 'no-store', headers: {Accept: 'application/json'} };
+  if (body instanceof Blob || body instanceof FormData || body instanceof ArrayBuffer) options.body = body;
+  else if (body !== undefined) {
+    options.headers['Content-Type'] = 'application/json';
+    options.body = JSON.stringify(body);
+  }
+  const response = await fetch(url, options);
+  const result = await response.json().catch(() => null);
+  if (!response.ok || !result?.ok) {
+    const error = new Error(result?.error?.message || `请求失败（${response.status}）`);
+    Object.assign(error, { status: response.status, code: result?.error?.code, context: result?.error?.context, fields: result?.error?.fields, requestId: result?.request_id });
+    throw error;
+  }
+  return result.data;
+}
+let dismiss;
+export function notice(message, isError = false) {
+  const target = document.getElementById('site-notice');
+  target.textContent = String(message);
+  target.className = isError ? 'notice error' : 'notice';
+  target.hidden = false;
+  clearTimeout(dismiss);
+  dismiss = setTimeout(() => { target.hidden = true; }, isError ? 7500 : 4200);
+}
+const menu = document.querySelector('.site-account');
+const theme = document.querySelector('#switch-theme');
+function updateTheme() { theme.textContent = document.documentElement.dataset.theme === 'dark' ? '切换至浅色模式' : '切换至深色模式'; }
+updateTheme();
+theme.onclick = () => {
+  const mode = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = mode;
+  try { localStorage.setItem('dsh-theme', mode); } catch {}
+  updateTheme();
+};
+document.addEventListener('click', e => { if (!menu.contains(e.target)) menu.open = false; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); } });
+document.getElementById('logout')?.addEventListener('click', async () => {
+  try { await api('/api/session', 'DELETE'); location.replace('/'); } catch (e) { notice(e.message, true); }
+});
+const topButton = document.querySelector('#top-button');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+function scrollState() { topButton.hidden = scrollY < innerHeight; }
+scrollState();
+addEventListener('scroll', scrollState, {passive: true});
+topButton.onclick = () => scrollTo({top: 0, behavior: reduced.matches ? 'instant' : 'smooth'});
+document.addEventListener('pointerdown', e => {
+  if (reduced.matches || e.button !== 0) return;
+  const el = e.target.closest('button:not(:disabled):not(.back-to-top),a.button,a.menu-row,.filters a,.nav-bar-item');
+  if (!el || el.getAttribute('aria-disabled') === 'true') return;
+  const rect = el.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height) * 2;
+  const dot = document.createElement('span');
+  dot.className = 'ripple'; dot.setAttribute('aria-hidden','true');
+  Object.assign(dot.style, {width: `${size}px`,height: `${size}px`,left: `${e.clientX - rect.left - size/2}px`,top: `${e.clientY - rect.top - size/2}px`});
+  el.classList.add('ripple-host'); el.append(dot);
+  setTimeout(() => { dot.remove(); if (!el.querySelector('.ripple')) el.classList.remove('ripple-host'); }, 700);
+}, {passive:true});

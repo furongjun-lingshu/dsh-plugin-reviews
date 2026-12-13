@@ -1,0 +1,57 @@
+{{define "directory-search"}}<button type="submit" class="search-go" aria-label="{{.}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></button>{{end}}
+{{define "directory-back"}}<a href="{{.href}}" class="back-link"><span aria-hidden="true">←</span><span>{{.label}}</span></a>{{end}}
+{{define "directory-avatar"}}<span class="icon{{if eq .size 56}} icon-lg{{end}}" aria-hidden="true">{{if .item.ownerAvatarUrl}}<img src="{{.item.ownerAvatarUrl}}" alt="" width="{{.size}}" height="{{.size}}" loading="lazy" decoding="async">{{else}}{{.item.initial}}{{end}}</span>{{end}}
+{{define "directory-count"}}{{if .publicReviewCount}}{{.publicReviewCount}} 篇公开评测{{else}}暂无评测{{end}}{{end}}
+{{define "directory-home"}}
+<div class="home-page">
+  <section class="home-hero">
+    <h1 class="home-title">DSH 插件评测</h1>
+    <form action="/plugins" method="get" class="search home-search">
+      <input type="search" name="q" placeholder="搜插件名、作者仓库或简介" aria-label="搜索插件">{{template "directory-search" "搜索"}}
+    </form>
+    {{if .categories}}<div class="filters" role="navigation" aria-label="按用途分类浏览" style="margin-bottom:0">
+      <a href="/plugins" class="active">全部</a>
+      {{range .categories}}<a href="/plugins?cat={{.slug}}">{{.label}} <span class="count">{{.repositoryCount}}</span></a>{{end}}
+    </div>{{end}}
+  </section>
+  {{with .featured}}<section class="panel" style="margin-top:24px" aria-label="精选">
+    <div class="section-head"><h2>精选</h2><a href="/featured" class="muted" style="font-size:13px">查看全部 →</a></div>
+    <a href="/featured/{{.number}}"><div class="list-meta" style="margin-bottom:4px"><span class="tag site">第 {{.number}} 期</span><span>{{.count}} 个插件</span></div>
+      <strong>{{.title}}</strong><p class="muted" style="margin:4px 0 0">{{.theme}}</p></a>
+  </section>{{end}}
+  <div class="home-feed-wrap">
+    <div class="home-view-switch" role="group" aria-label="首页栏目切换">
+      <span class="home-view-thumb" aria-hidden="true"></span>
+      <button type="button" data-directory-view="reviews" aria-pressed="true">最新评测</button>
+      <button type="button" data-directory-view="plugins" aria-pressed="false">最新插件</button>
+    </div>
+    <div class="home-feed" id="home-feed"><div class="twocol" data-view="reviews" data-touched="false">
+      <section class="panel" aria-labelledby="home-reviews">
+        <div class="section-head"><h2 id="home-reviews">最新评测</h2></div>
+        {{if .reviews}}<ul class="item-list">{{range .reviews}}
+          <li class="item"><div class="item-body"><div class="item-head">
+            {{if eq .kind "site"}}<span class="tag site">站点评测</span>{{else}}<span class="tag">社区评测</span>{{end}}
+            <div class="item-main"><h3 class="item-title"><a href="/reviews/{{.id}}">{{.title}}</a></h3>
+              <div class="list-meta">{{if .label}}<a href="/plugins/{{.plugin}}" class="truncate">{{.label}}</a>{{else}}<span>插件信息不可用</span>{{end}}<span>{{with .updated}}{{date .}}{{else}}时间未知{{end}}</span></div>
+            </div>
+          </div></div></li>{{end}}
+        </ul>{{else}}<p class="empty">暂无公开评测。可以先去 <a href="/plugins">插件目录</a> 收录一个插件再写。</p>{{end}}
+        <div class="home-more"><a href="/reviews" class="button tonal">查看全部评测</a></div>
+      </section>
+      <aside class="panel" aria-labelledby="home-plugins">
+        <div class="section-head"><h2 id="home-plugins">近期更新插件</h2></div>
+        {{if .items}}<ul class="item-list home-plugin-list">
+          {{range .items}}<li class="item home-plugin-item"><a href="/plugins/{{.pluginId}}" class="home-plugin-card">
+            {{template "directory-avatar" (dict "item" . "size" 32)}}
+            <div class="item-body"><h3 class="truncate">{{or .displayName .repositoryFullName}}</h3>
+              <p class="home-plugin-desc">{{or .description "暂无简介"}}</p>
+              <div class="list-meta"><span>{{template "directory-count" .}}</span>{{if .topics}}<span class="tag">{{index .topics 0}}</span>{{end}}</div>
+            </div>
+          </a></li>{{end}}
+        </ul><div class="home-more"><a href="/plugins" class="button tonal">查看全部插件</a></div>
+        {{else}}<p class="empty">还没有收录任何插件。可以从 <a href="/plugins/new">提交插件</a> 开始。</p>{{end}}
+      </aside>
+    </div></div>
+  </div>
+</div>
+{{end}}

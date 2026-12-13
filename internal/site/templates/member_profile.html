@@ -1,0 +1,40 @@
+{{define "member-profile"}}
+<form data-member="profile" data-return="{{.returnTo}}"><label for="nickname">展示昵称</label><input id="nickname" name="nickname" value="{{.nickname}}" autocomplete="nickname" required>
+<p class="muted">评测和评论会使用这个昵称署名。之后可在个人设置中修改。</p><div class="list-meta"><button class="button primary">{{if .onboarding}}保存并继续{{else}}保存昵称{{end}}</button>{{if .onboarding}}<a href="{{.returnTo}}">暂时跳过</a>{{end}}</div></form>{{end}}
+
+{{define "member-onboarding"}}
+<div style="max-width:640px"><a href="/">← 返回首页</a>{{if .anonymous}}<h1>资料确认</h1><p class="muted">需要先登录。请使用页面顶部的登录入口。</p>{{else}}
+<h1>欢迎来到 DSH 插件测评站</h1><p class="muted">你是第一次来这里，先确认一下展示资料。{{if .provider}}<br>本站通过 GitHub 识别你：{{if .profile}}<a href="{{.profile}}" rel="noreferrer">{{.provider}}</a>{{else}}{{.provider}}{{end}}{{end}}</p>
+<div class="panel">{{template "member-profile" .}}</div><p class="muted">这里可以收录插件、写评测、评论。收录不等于已实测可用；提交的内容要先通过检查才会公开。</p>{{end}}</div>{{end}}
+
+{{define "member-settings"}}
+<h1>个人设置</h1><div class="me-layout">{{template "member-nav" "settings"}}<div>
+<section class="panel"><div class="section-head"><h2>展示昵称</h2></div>{{template "member-profile" .}}</section>
+<section class="panel" style="margin-top:20px"><div class="section-head"><h2>账户信息</h2></div><dl class="facts">
+<dt>登录方式</dt><dd>{{if .provider}}GitHub · {{if .profile}}<a href="{{.profile}}" rel="noreferrer">{{.provider}}</a>{{else}}{{.provider}}{{end}}{{else}}暂无已绑定身份{{end}}</dd>
+<dt>角色</dt><dd>{{if .admin}}管理员{{else}}普通用户{{end}}</dd><dt>附加身份</dt><dd>{{.held}}</dd>{{if .boards}}<dt>讨论区角色</dt><dd>{{.boards}}</dd>{{end}}
+<dt>账户状态</dt><dd>{{if .disabled}}已禁用{{else}}正常{{end}}</dd><dt>注册时间</dt><dd>{{date .created}}</dd><dt>上次登录</dt><dd>{{if .login}}{{date .login}}{{else}}未知{{end}}</dd></dl></section>
+{{if .panel}}<section class="panel" style="margin-top:20px" aria-label="申请身份"><div class="section-head"><h2>申请身份</h2></div><p class="muted">身份可同时持有。申请由管理员审核，驳回后 {{.days}} 天可再次申请，撤回不受此限。</p>
+<ul class="item-list">{{range .panel.actions}}<li class="item"><div class="item-body"><h3>{{if eq .type "developer"}}开发者{{else}}测评员{{end}} {{if eq .state "held"}}<span class="tag site">已持有</span>{{else if eq .state "pending"}}<span class="tag warn">审核中</span>{{end}}</h3>
+<div class="list-meta">{{if eq .type "developer"}}至少一个已验证归属的插件{{else}}至少一篇已发布的测评{{end}} · {{.progressText}}</div>{{if .statusText}}<p class="muted">{{.statusText}}</p>{{end}}
+{{if .canWithdraw}}<form data-member="withdraw" data-id="{{.pendingApplicationId}}"><button class="button">撤回申请</button></form>
+{{else if eq .state "eligible"}}<form data-member="apply" data-role="{{.type}}"><button class="button primary">申请</button></form>
+{{else if .buttonLabel}}<button type="button" class="button" disabled>申请</button> {{if eq .state "ineligible"}}<a href="{{if eq .type "developer"}}/me/my-plugins{{else}}/me{{end}}">{{.buttonLabel}}</a>{{end}}{{end}}
+</div></li>{{end}}</ul></section>{{end}}
+<section class="panel" style="margin-top:20px"><div class="section-head"><h2>编辑</h2></div><label>自动保存间隔 <select data-member-autosave>{{range .intervals}}<option value="{{.}}" {{if eq . $.autosave}}selected{{end}}>{{if .}}停笔 {{.}} 秒{{else}}关闭自动保存{{end}}</option>{{end}}</select></label><p class="muted">更改后自动保存设置。关闭后请手动保存草稿。</p></section>
+</div></div>{{end}}
+
+{{define "member-plugins"}}
+<h1>我的插件</h1><div class="me-layout">{{template "member-nav" "plugins"}}<div>
+<p class="muted">这里显示归属到你的插件，以及审核中的认领。已验证的插件可用于申请开发者身份。</p>
+<section class="panel" aria-label="认领插件"><div class="section-head"><h2>认领插件</h2></div><p class="muted">填写本站插件详情页链接或插件 ID。GitHub 账号与仓库所有者一致时自动通过，否则交由管理员核实。</p>
+<form data-member="claim"><label>插件链接或 ID<input name="plugin" placeholder="/plugins/…" required></label><label>认领说明（选填）<textarea name="note" rows="3" maxlength="500" placeholder="说明你与这个插件的关系"></textarea></label><button class="button primary">提交认领</button></form></section>
+{{if not .plugins}}<p class="empty">还没有归属到你的插件。先到<a href="/plugins">插件目录</a>找到自己的插件，再回到这里认领。</p>{{end}}
+{{if .verified}}<section class="panel" style="margin-top:16px"><div class="section-head"><h2>已认领的插件（{{len .verified}}）</h2></div>{{template "member-plugin-items" .verified}}</section>{{end}}
+{{if .other}}<section class="panel" style="margin-top:16px"><div class="section-head"><h2>待处理的认领（{{len .other}}）</h2></div>{{template "member-plugin-items" .other}}</section>{{end}}
+</div></div>{{end}}
+
+{{define "member-plugin-items"}}<ul class="item-list">{{range .}}<li class="item"><div class="item-body"><h3><a href="/plugins/{{.pluginId}}">{{or .displayName .repositoryFullName}}</a>{{if ne .pluginPath "."}} <span class="muted">· {{.pluginPath}}</span>{{end}}
+{{if eq .ownershipStatus "verified"}} <span class="tag site">已验证</span> {{if eq .ownershipSource "github_match"}}<span class="muted">GitHub 自动匹配</span>{{end}}{{else if eq .ownershipStatus "pending"}} <span class="tag warn">审核中</span>{{else}} <span class="tag warn">已驳回</span>{{end}}</h3>
+<div class="list-meta"><span>{{.repositoryFullName}}</span><span>{{date .createdAt}}</span>{{if .isArchived}}<span class="tag warn">仓库已归档</span>{{end}}</div>
+{{if eq .ownershipStatus "rejected"}}<p class="muted">驳回理由：{{or .reviewNote "未填写"}}。补充说明后可重新认领。</p>{{end}}</div></li>{{end}}</ul>{{end}}

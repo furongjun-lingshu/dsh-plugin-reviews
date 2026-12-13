@@ -1,0 +1,30 @@
+name: Go CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: true
+      - run: go mod verify
+      - run: go vet ./...
+      - run: go test -mod=readonly -count=1 ./...
+      - run: CGO_ENABLED=0 go build -mod=readonly -trimpath -o "$RUNNER_TEMP/review" ./cmd/review
+      - name: Smoke test on a new database
+        run: |
+          export DSH_REVIEW_DB_PATH="$RUNNER_TEMP/review-ci/data/app.sqlite"
+          "$RUNNER_TEMP/review" migrate
+          "$RUNNER_TEMP/review" check
+      - name: Check Compose and image builds
+        working-directory: docker
+        run: |
+          cp .env.example .env
+          docker compose config --quiet
+          docker compose build

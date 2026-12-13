@@ -1,0 +1,32 @@
+{{define "community-settings"}}
+<section class="panel" id="settings"><h2>业务设置</h2>{{if .}}
+{{with .unknownKeys}}<p>未识别的配置：{{range .}}<code>{{.}}</code> {{end}}</p>{{end}}
+<form method="post" data-cm="settings"><div class="cm-grid">{{range .definitions}}{{$v := index $.effective .key}}<div>
+<label>{{.label}} {{.unit}}
+{{if eq .kind "boolean"}}<select name="{{.key}}" data-setting="boolean"><option value="true" {{if $v}}selected{{end}}>开启</option><option value="false" {{if not $v}}selected{{end}}>关闭</option></select>
+{{else if eq .kind "integer"}}<input required type="number" name="{{.key}}" min="{{.min}}" max="{{.max}}" value="{{printf "%.0f" $v}}" data-setting="integer">
+{{else}}<input name="{{.key}}" value="{{$v}}" data-setting="string">{{end}}</label>
+<small class="muted">{{.description}} 默认：{{.defaultValue}}</small></div>{{end}}</div>
+<label>修改原因<input name="reason" required></label><div class="cm-row"><button class="button primary">保存设置</button><button type="reset" class="button">撤销本次编辑</button></div></form>
+<details><summary>变更历史</summary><ul class="cm-list">{{range .history}}<li>#{{.revisionNumber}} · {{date .createdAt}} · {{.changedByName}} · {{.reason}}<pre class="cm-pre">{{json .changes}}</pre></li>{{else}}<li>暂无变更。</li>{{end}}</ul></details>
+{{else}}{{template "community-unavailable"}}{{end}}</section>{{end}}
+
+{{define "community-reports"}}
+<section class="panel" id="reports"><h2>举报处理</h2><nav class="filters">{{range .reportsOptions}}<a href="?reports={{.Key}}&amp;corrections={{$.correctionsState}}&amp;state={{$.state}}#reports" {{if eq .Key $.reportsState}}class="active"{{end}}>{{.Label}}</a>{{end}}</nav>
+{{with .reports}}<ul class="cm-list">{{range .reports}}<li><div class="list-meta"><span>{{.reporterNickname}} 举报于 {{date .createdAt}}</span><span>{{.reason}}</span></div>
+<p><a href="{{.targetHref}}">{{or .targetExcerpt .targetKind}}</a></p><p class="cm-pre">{{.detail}}</p>
+{{if eq .state "open"}}<form method="post" data-cm="report" data-id="{{.reportId}}" class="cm-row"><input name="reason" aria-label="举报处理原因" placeholder="处理原因" required><button class="button" value="hide">隐藏内容</button><button class="button" value="dismiss">驳回举报</button><button class="button" value="request_evidence">要求补充证据</button></form>{{else if eq .state "resolved"}}已处理{{else}}已驳回{{end}}</li>{{else}}<li class="empty">没有符合条件的举报。</li>{{end}}</ul>{{else}}{{template "community-unavailable"}}{{end}}</section>
+<section class="panel" id="corrections"><h2>插件资料纠错</h2><nav class="filters">{{range .correctionsOptions}}<a href="?reports={{$.reportsState}}&amp;corrections={{.Key}}&amp;state={{$.state}}#corrections" {{if eq .Key $.correctionsState}}class="active"{{end}}>{{.Label}}</a>{{end}}</nav>
+{{with .corrections}}<ul class="cm-list">{{range .corrections}}<li><div class="list-meta"><a href="/plugins/{{.pluginId}}">{{.pluginLabel}}</a><span>{{.submittedByNickname}} · {{date .createdAt}}</span>{{with .referenceUrl}}<a href="{{.}}" target="_blank" rel="noopener noreferrer nofollow">参考资料 ↗</a>{{end}}</div>
+<p>{{.description}}</p>{{with .proposed.display_name}}<p>建议名称：{{.}}</p>{{end}}{{with .proposed.description}}<p>建议描述：{{.}}</p>{{end}}
+{{if eq .state "open"}}<form method="post" data-cm="correction" data-id="{{.correctionId}}" class="cm-row"><input required name="reason" aria-label="纠错处理原因" placeholder="处理原因"><button class="button" value="accept">采纳</button><button class="button" value="reject">拒绝</button></form>{{else if eq .state "accepted"}}已采纳{{else}}已拒绝{{end}}</li>{{else}}<li class="empty">没有符合条件的纠错。</li>{{end}}</ul>{{else}}{{template "community-unavailable"}}{{end}}</section>
+{{end}}
+
+{{define "community-category"}}<form method="post" data-cm="category">
+<div class="cm-grid"><label>标识（slug）<input name="slug" required {{if .slug}}readonly{{end}} value="{{.slug}}"></label><label>显示名称<input name="label" required value="{{.label}}"></label></div>
+<label>关联主题（用逗号分隔）<input name="topics" value="{{range $i,$t:=.topics}}{{if $i}}, {{end}}{{$t}}{{end}}"></label>
+<div class="cm-row"><label>排序<input type="number" name="sortOrder" required value="{{or .sortOrder 0}}"></label><label><input type="checkbox" name="isVisible" {{if or (not .slug) .isVisible}}checked{{end}}> 可见</label><button class="button" value="save">保存分类</button>{{if .slug}}<button class="button" formnovalidate value="delete">删除分类</button>{{end}}</div></form>{{end}}
+{{define "community-categories"}}
+<section class="panel" id="categories"><h2>插件分类管理</h2>{{if .}}<details><summary>新建分类</summary>{{template "community-category" dict}}</details>
+{{range .categories}}<details><summary>{{.label}} · {{.slug}} · {{.pluginCount}} 个插件 {{if not .isVisible}}（隐藏）{{end}}</summary>{{template "community-category" .}}</details>{{end}}
+<details><summary>仓库主题（{{len .topics}}）</summary><div class="cm-row">{{range .topics}}<span class="tag {{if not .mapped}}warn{{end}}">{{.topic}} · {{.repositoryCount}}{{if not .mapped}} 未分类{{end}}</span>{{end}}</div></details>{{else}}{{template "community-unavailable"}}{{end}}</section>{{end}}

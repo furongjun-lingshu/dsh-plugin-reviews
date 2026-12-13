@@ -1,0 +1,110 @@
+{{define "reviews-search-button"}}<button type="submit" class="search-go" aria-label="搜索"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></button>{{end}}
+
+{{define "reviews-search"}}
+<form action="/reviews" method="get" class="search {{.class}}" style="margin-bottom:12px">
+  <input type="search" name="q" value="{{.data.q}}" placeholder="搜标题、正文或插件名" aria-label="搜索评测" maxlength="100">
+  {{with .data.source}}<input type="hidden" name="source" value="{{.}}">{{end}}
+  {{with .data.cat}}<input type="hidden" name="cat" value="{{.}}">{{end}}
+  {{template "reviews-search-button"}}
+</form>
+{{end}}
+
+{{define "reviews-pager"}}
+{{if .outside}}<div class="panel"><p class="empty">您输入的页面不存在（共 {{.pages}} 页）。</p><a href="{{.first}}">回到第 1 页</a></div>
+{{else if gt .pages 1}}
+<div class="pagination">
+  {{with .prev}}<a href="{{.}}" class="button">← 上一页</a>{{else}}<span class="button" aria-disabled="true">← 上一页</span>{{end}}
+  <form class="reviews-row" action="{{.path}}" method="get">
+    {{range $k,$v:=.params}}<input type="hidden" name="{{$k}}" value="{{index $v 0}}">{{end}}
+    <label class="muted">第 <input class="page-jump-input" type="number" name="page" aria-label="跳转页码" required min="1" max="{{.pages}}" value="{{.page}}"> / {{.pages}} 页</label>
+    <button class="button" type="submit">跳转</button>
+  </form>
+  {{with .next}}<a href="{{.}}" class="button">下一页 →</a>{{else}}<span class="button" aria-disabled="true">下一页 →</span>{{end}}
+</div>{{end}}
+{{end}}
+
+{{define "reviews-list"}}
+<div class="reviews-tab-panel" data-reviews-panel>
+  <header class="reviews-switch-head">
+    {{if .packs}}
+    <h1 class="reviews-switch-title"><a class="reviews-switch-link" href="/reviews" data-dir="back" aria-label="整合包评测，点击切换到插件评测">整合包评测</a></h1>
+    <a class="reviews-switch-hint" href="/reviews" data-dir="back" aria-label="切换到插件评测" title="点这里或标题都能切换">切回「插件评测」</a>
+    {{else}}
+    <h1 class="reviews-switch-title"><a class="reviews-switch-link" href="/reviews?tab=packs" data-dir="fwd" aria-label="插件评测，点击切换到整合包评测">插件评测</a></h1>
+    <a class="reviews-switch-hint" href="/reviews?tab=packs" data-dir="fwd" aria-label="切换到整合包评测" title="点这里或标题都能切换">切到「整合包评测」</a>
+    {{end}}
+  </header>
+  {{if .packs}}
+  <form action="/reviews" method="get" class="search" style="margin-bottom:12px">
+    <input type="hidden" name="tab" value="packs">
+    <input type="search" name="q" value="{{.q}}" placeholder="搜整合包测评标题" aria-label="搜整合包测评标题" maxlength="100">
+    {{template "reviews-search-button"}}
+  </form>
+  <section class="panel">
+    <div class="section-head"><h2>整合包测评（{{.total}}）</h2></div>
+    {{if .items}}<ul class="item-list">{{range .items}}
+      <li class="item"><div class="item-body">
+        <h3><a href="/reviews/{{.id}}">{{.title}}</a></h3>
+        <div class="list-meta"><a href="/packs/{{.packId}}?v={{.releaseNumber}}">{{.packTitle}} · 第 {{.releaseNumber}} 版</a><span>{{.author}}</span><span>{{date .created}}</span></div>
+      </div></li>
+    {{end}}</ul>{{else}}<p class="empty">{{if .q}}没有匹配「{{.q}}」的整合包测评。{{else}}还没有整合包测评。可以去整合包详情页写第一篇。{{end}}</p>{{end}}
+  </section>
+  {{else}}
+  <div class="catalog-layout">
+    <aside class="panel" aria-label="筛选">
+      {{template "reviews-search" (dict "data" . "class" "reviews-search-aside")}}
+      <p class="side-title">来源</p><nav class="side-nav">{{range .sources}}
+        <a href="{{.href}}" {{if .active}}class="active" aria-current="true"{{end}}><span>{{.label}}</span></a>
+      {{end}}</nav>
+      {{if .categories}}
+      <p class="side-title" style="margin-top:16px">用途分类</p><nav class="side-nav">
+        <a href="{{.allCats}}" {{if not .cat}}class="active" aria-current="true"{{end}}><span>全部</span></a>
+        {{range .categories}}<a href="{{.href}}" {{if eq .slug $.cat}}class="active" aria-current="true"{{end}} title="{{if eq .slug "__none__"}}没有命中任何分类的插件{{else}}覆盖 {{.repositoryCount}} 个仓库{{end}}"><span class="truncate">{{.label}}</span><span class="count">{{.repositoryCount}}</span></a>{{end}}
+      </nav>{{end}}
+    </aside>
+    <section><div class="panel">
+      {{template "reviews-search" (dict "data" . "class" "reviews-search-main")}}
+      <p class="muted" style="margin-top:0">共 {{.total}} 篇公开评测{{with .q}}（搜索：{{.}}）{{end}}{{if gt .pages 1}} · 第 {{.page}} / {{.pages}} 页{{end}}</p>
+      {{if .items}}
+      <ul class="item-list">{{range .items}}
+        <li class="item"><div class="item-body"><div class="item-head">
+          {{if eq .source "site"}}<span class="tag site">站点评测</span>{{else}}<span class="tag">社区评测</span>{{end}}
+          <div class="item-main">
+            <h3 class="item-title"><a href="/reviews/{{.id}}">{{.title}}</a></h3>
+            {{if .cover}}<a class="reviews-thumb" href="/reviews/{{.id}}"><img src="{{.cover}}" alt="{{.title}} 的封面" loading="lazy" decoding="async"></a>{{end}}
+            <div class="list-meta">
+              {{if .name}}<a href="/plugins/{{.plugin}}" class="truncate">{{.name}}</a>{{else}}<span>插件信息不可用</span>{{end}}
+              <span title="插件 {{.version}}">插件 {{.short}}</span><span class="review-author">{{.author}}</span><span class="review-date">{{date .updated}}</span>
+            </div>
+          </div>
+        </div></div></li>
+      {{end}}</ul>
+      {{else if not .outside}}<p class="empty">{{if .filtered}}没有匹配的公开评测（换个关键词，或<a href="/reviews">清除筛选</a>）。{{else}}暂无公开评测。可以先到 <a href="/plugins">插件目录</a> 选一个插件，从它的详情页写第一篇。{{end}}</p>{{end}}
+      {{template "reviews-pager" .}}
+    </div></section>
+  </div>
+  {{end}}
+</div>
+{{end}}
+
+{{define "reviews-choose"}}
+<div data-reviews-picker="{{.draft.draftId}}">
+  <a class="back-link" href="/me/drafts/{{.draft.draftId}}"><span aria-hidden="true">←</span><span>返回草稿</span></a>
+  <h1>选择所对应的插件</h1>
+  <p class="muted" style="margin-top:0">{{with .draft.pluginLabel}}当前对应：{{.}}。换一个插件会替换这条关联（草稿内容不受影响）。{{else}}这篇草稿还没有对应的插件；提交审核前必须选一个。{{end}}</p>
+  <form action="{{.path}}" method="get" class="search" style="margin-top:12px">
+    <input type="search" name="q" value="{{.q}}" placeholder="插件名 / 仓库名 / 描述" aria-label="搜索插件" maxlength="100">
+    {{template "reviews-search-button"}}{{if .q}}<a href="{{.path}}" class="link-btn">清除</a>{{end}}
+  </form>
+  <p class="muted">共 {{.total}} 个插件{{with .q}}（关键词：{{.}}）{{end}}</p>
+  {{if .items}}<ul class="item-list">{{range .items}}
+    <li class="item"><div class="item-body">
+      <h3 class="item-title">{{if .displayName}}{{.displayName}}{{else}}{{template "reviews-repo" .}}{{end}}</h3>
+      <div class="list-meta"><span>{{template "reviews-repo" .}}</span></div>
+      <div style="margin-top:8px">{{if eq .pluginId $.draft.pluginId}}<button class="button tonal" disabled>当前已选</button>{{else}}<button type="button" class="button primary" data-pick="{{.pluginId}}">选择这个插件</button>{{end}}</div>
+    </div></li>
+  {{end}}</ul>{{else if not .outside}}<p class="empty">{{if .q}}没有匹配的插件，换个关键词试试。{{else}}插件目录还没有收录任何插件。{{end}}</p>{{end}}
+  {{template "reviews-pager" .}}
+</div>
+{{end}}
+{{define "reviews-repo"}}{{.repositoryFullName}}{{if and .pluginPath (ne .pluginPath ".")}} / {{.pluginPath}}{{end}}{{end}}

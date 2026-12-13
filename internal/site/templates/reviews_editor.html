@@ -1,0 +1,66 @@
+{{define "reviews-version"}}
+<div class="reviews-version" data-version="{{.key}}" data-extra="{{json .v}}">
+  <strong>{{.label}}</strong>
+  <label><input type="radio" name="{{.key}}" value="unknown" {{if ne .v.kind "known"}}checked{{end}}> 未知</label>
+  <label><input type="radio" name="{{.key}}" value="known" {{if eq .v.kind "known"}}checked{{end}}> 指定版本</label>
+  <input type="text" aria-label="{{.label}}" name="{{.key}}Value" placeholder="例如 1.2.3 或提交号" value="{{.v.value}}" {{if ne .v.kind "known"}}hidden{{end}}>
+  <div class="muted" {{if eq .v.kind "known"}}hidden{{end}}>未知版本是可以的，不是退回理由。</div>
+</div>
+{{end}}
+
+{{define "reviews-editor"}}
+<div class="reviews-editor" data-reviews-editor="{{.draftId}}" data-version="{{.saveVersion}}" data-autosave="{{.autosave}}" data-limit="{{.limit}}" data-plugin="{{or .pluginId ""}}">
+  <h1>编辑评测草稿</h1>
+  <p class="muted">草稿 <code>{{.draftId}}</code> · 保存版本 <strong data-save-version>{{.saveVersion}}</strong> · 正文 <span data-stats></span> · <span data-status role="status">{{if .autosave}}自动保存：停笔 {{.autosave}} 秒后保存{{else}}自动保存已关闭（可在「个人设置 · 编辑」里开启）{{end}}</span></p>
+  {{if .pluginId}}<p class="muted">对应插件：<a href="/plugins/{{.pluginId}}">{{or .pluginLabel .pluginId}}</a>　<a data-choose href="/me/drafts/{{.draftId}}/choose-plugin">更换插件</a></p>
+  {{else}}<div class="notice warn"><strong>这份草稿还没有对应的插件，无法提交审核。</strong><br>点下面的按钮选一个（可搜索）；选完自动回到这里，正文不受影响。
+    <div style="margin-top:8px"><a data-choose href="/me/drafts/{{.draftId}}/choose-plugin" class="button primary">选择所对应的插件</a></div>
+  </div>{{end}}
+  <div class="notice success" data-submitted role="status" hidden>已提交审核，正在等待检查。<br>审核通过并发布后，读者才能在 <a href="/reviews/{{.reviewId}}">评测页</a> 看到它。<a href="/me?tab=submissions">查看提交记录</a></div>
+  <form autocomplete="off" method="post">
+    <fieldset>
+      <div class="panel"><label for="title"><strong>标题</strong></label>
+        <input id="title" name="title" type="text" placeholder="例如：某插件的实测体验" value="{{.payload.title}}">
+        <p class="muted">标题可以留空，提交时才有必填校验。</p>
+      </div>
+      <div class="panel">
+        <div class="reviews-row"><label for="body"><strong>Markdown 正文</strong></label>
+          <div class="reviews-row" style="margin-left:auto">
+            <input hidden id="reviews-md" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" aria-label="导入 Markdown 文件">
+            <button type="button" class="button" data-file="md">导入 Markdown</button>
+            <input hidden id="reviews-image" type="file" accept="image/png,image/jpeg,image/webp" aria-label="正文图片">
+            <button type="button" class="button" data-file="image">插入图片</button>
+            <input hidden id="reviews-cover" type="file" accept="image/png,image/jpeg,image/webp" aria-label="封面图片">
+            <button type="button" class="button" data-file="cover" title="封面会用在评测列表与详情页顶部">{{if .cover}}更换封面{{else}}设置封面{{end}}</button>
+          </div>
+        </div>
+        <div data-cover {{if not .cover}}hidden{{end}}><div class="muted">当前封面（提交后生效）</div><img {{if .cover}}src="{{.cover}}"{{end}} alt="封面预览"></div>
+        <div data-upload role="status" hidden>图片还在处理中。<button type="button" class="link-btn" data-recheck>重新查询状态</button> <button type="button" class="link-btn" data-dismiss>先不管它</button></div>
+        <textarea id="body" name="bodyMarkdown" rows="18" placeholder="支持 Markdown。用「导入 Markdown」可把 .md 文件内容填进正文；用「插入图片」可上传 PNG/JPEG/WebP（≤10MB），成功后会把图片语法插到光标处。">
+{{.body}}</textarea>
+      </div>
+      <div class="panel">
+        <h2>结论</h2>
+        <p class="muted">先选择本次测评的档位（对齐 dsh-bench 规范）：快测只做安装／功能点／卸载，不进能力榜；标准测评出五状态；深度审计 = 标准测评 + 安全审计；仅安全审计不产出能力结论。</p>
+        {{range .levels}}{{$key:=index . 0}}<label><input type="radio" name="assessmentLevel" value="{{$key}}" {{if eq $.payload.assessmentLevel $key}}checked{{end}}> {{index . 1}}{{if or (eq $key "deep") (eq $key "security")}}<small class="muted">（含安全审计）</small>{{end}}</label>{{end}}
+        <hr>
+        <p class="muted">一篇评测只给一个判定（对齐 dsh-bench 测评规范：五状态、不给总分、不用星级）。「真有用／帮倒忙／没啥差别」必须附证据链；「还说不准／没法测」可以没有。 <a href="/spec" target="_blank" rel="noreferrer">规则说明：测评规范 ↗</a></p>
+        {{range .verdicts}}{{$key:=index . 0}}<label><input type="radio" name="verdict" value="{{$key}}" {{if eq $.payload.verdict $key}}checked{{end}}> {{index . 1}}{{if and (ne $key "undetermined") (ne $key "untestable")}}<small class="muted">（需证据）</small>{{end}}</label>{{end}}
+        <p class="muted" data-verdict></p>
+        <label for="evidence"><strong>证据链（每行一条：链接 或 链接 | 备注）</strong></label>
+        <textarea id="evidence" name="evidence" rows="4" placeholder="https://example.org/compare/a...b | 配对 A/B 前后各 5 次读数">{{.evidence}}</textarea>
+      </div>
+      <div class="panel"><h2>被测版本</h2>
+        {{template "reviews-version" (dict "key" "pluginVersion" "label" "被测插件版本" "v" .payload.pluginVersion)}}
+        {{template "reviews-version" (dict "key" "dshVersion" "label" "被测 DSH 版本" "v" .payload.dshVersion)}}
+      </div>
+      <div class="reviews-row">
+        <button class="button primary" type="submit">保存</button>
+        <button class="button" type="button" data-submit>提交审核</button>
+        <button class="link-btn" type="button" data-delete style="margin-left:auto;color:var(--danger)">删除草稿</button>
+      </div>
+      <p class="muted">「提交审核」会先保存、再生成不可变快照并进入待检查状态；提交后的正文不能在草稿里改写。</p>
+    </fieldset>
+  </form>
+</div>
+{{end}}

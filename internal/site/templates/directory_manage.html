@@ -1,0 +1,58 @@
+{{define "directory-status" -}}
+{{if eq .reviewStatus "draft"}}未提交{{else if eq .reviewStatus "pending"}}{{if eq .autoCheckResult "verifying"}}核验中{{else}}待审核{{end}}{{else if eq .reviewStatus "rejected"}}{{if eq .autoCheckResult "needs_info"}}需补充{{else}}已拒绝{{end}}{{else if .hidden}}已被隐藏{{else if .withdrawn}}已撤回{{else}}已发布{{end}}
+{{- end}}
+{{define "directory-mine"}}
+<h1>我的整合包</h1><div class="me-layout">{{template "member-nav" "packs"}}<div>
+  <div class="directory-row" style="margin-bottom:12px">
+    <a href="/me/packs" class="button primary">我创建的</a><a href="/me/favorites/packs" class="button">我收藏的</a>
+    <a href="/me/packs/new" class="button" style="margin-left:auto">新建整合包</a>
+  </div>
+  <section class="panel" aria-label="我创建的整合包"><div class="section-head"><h2>我创建的（{{.total}}）</h2></div>
+    {{if .items}}<ul class="item-list">{{range .items}}
+      <li class="item"><div class="item-body"><div class="item-head">
+        <span class="tag {{if and (eq .reviewStatus "published") (not .withdrawn) (not .hidden)}}site{{else}}warn{{end}}">{{template "directory-status" .}}</span>
+        <div class="item-main"><h3 class="item-title"><a href="/packs/{{.packId}}">{{.title}}</a></h3>
+          <div class="list-meta"><span class="truncate">{{.purpose}}</span><span>{{.pluginCount}} 个插件</span><span>{{.favoriteCount}} 收藏</span><span>{{date .publishedAt}}</span>
+            {{with .reviewNote}}<span class="muted">审核意见：{{.}}</span>{{end}}
+            <div class="directory-row" style="margin-left:auto" data-release="{{.releaseId}}" data-pack="{{.packId}}">
+              {{if eq .reviewStatus "rejected"}}<button type="button" class="button" data-directory-open="appeal-{{.releaseId}}">申请复核</button>
+                <dialog class="panel directory-dialog" id="appeal-{{.releaseId}}"><form class="directory-fields" method="post" data-directory-form="appeal" data-id="{{.releaseId}}"><h3>申请复核</h3><label>复核理由<textarea name="message" rows="4" maxlength="2000" required placeholder="为什么认为这次判定有误？"></textarea></label><div class="directory-row"><button class="button primary">提交复核申请</button><button type="button" class="button" data-directory-close>取消</button></div></form></dialog>
+              {{end}}
+              {{if or (eq .reviewStatus "draft") (eq .reviewStatus "rejected")}}
+                <a class="button" href="/me/packs/releases/{{.releaseId}}/edit">编辑</a>
+                <button type="button" class="button" data-directory-release="submit">提交审核</button>
+                <button type="button" class="link-btn danger" data-directory-release="delete">删除草稿</button>
+              {{else if eq .reviewStatus "published"}}
+                <a href="/me/packs/new?from={{.releaseId}}" class="button">发布新版本</a>
+                {{if not (or .withdrawn .hidden)}}<button type="button" class="button" data-directory-release="withdraw">撤回版本</button>{{end}}
+              {{end}}
+            </div>
+          </div>
+        </div></div></div></li>{{end}}</ul>
+    {{else}}<p class="empty" style="margin-bottom:0">还没有整合包。可以从收藏夹一键创建一个组合，并给每个插件标上版本与安装目标。</p>{{end}}
+  </section>
+  <p class="muted" style="margin-top:12px;font-size:13px">版本一旦发布即冻结：修正内容需要发布新版本，旧版本保持可查。</p>
+</div></div>
+{{end}}
+
+{{define "directory-admin"}}
+<h1>整合包审核</h1><p class="muted" style="margin-top:0">待审核版本（{{.total}}）：通过后分配「第 N 版」并公开；拒绝后作者可修改后重新提交。</p>
+<section class="panel">
+{{if .items}}<ul class="item-list">{{range .items}}<li class="item"><div class="item-body">
+  <h3>{{.title}}</h3><div class="list-meta"><span>作者 {{.authorNickname}}</span><span>{{.pluginCount}} 个插件</span>
+    <span>{{if .targetCount}}{{.targetCount}} 项可自动核验安装{{else}}无结构化安装目标（需人工核对）{{end}}</span><span>{{date .submittedAt}}</span>{{with .fileName}}<span>{{.}}</span>{{end}}</div>
+  <p class="muted" style="margin:4px 0">{{.purpose}}</p>
+  <form data-directory-form="moderate" data-id="{{.releaseId}}" method="post" class="directory-row" style="margin-top:6px">
+    <button type="submit" class="button primary" value="approve">通过</button>
+    <input name="note" placeholder="拒绝原因（可选）"><button type="submit" class="button" value="reject">拒绝</button>
+  </form>
+</div></li>{{end}}</ul>{{else}}<p class="empty" style="margin-bottom:0">当前没有待审核的整合包。</p>{{end}}
+</section>
+{{if .appeals.items}}<section class="panel"><div class="section-head"><h2>待复核（{{.appeals.total}}）</h2></div><ul class="item-list">
+  {{range .appeals.items}}<li class="item"><div class="item-body"><h3>{{.title}}</h3><div class="list-meta"><span>{{.authorNickname}}</span><span>{{date .createdAt}}</span></div>
+    <p>{{.message}}</p>{{with .snapshotNote}}<p class="muted">原审核意见：{{.}}</p>{{end}}
+    <form data-directory-form="resolve" data-id="{{.appealId}}" method="post" class="directory-row"><input name="note" placeholder="处理理由（维持原判时必填）"><button type="submit" class="button" value="uphold">维持原判</button><button type="submit" class="button primary" value="overturn">改判发布</button></form>
+  </div></li>{{end}}
+</ul></section>{{end}}
+<p style="margin-top:12px"><a href="/admin">← 返回管理后台</a></p>
+{{end}}

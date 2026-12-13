@@ -1,0 +1,28 @@
+.community { overflow-wrap:anywhere; }
+.community [hidden] { display:none !important; }
+.community .panel, .community .filters, .community details { margin-block:16px; scroll-margin-top:90px; }
+.community h2 { margin-top:0; }
+.community .cm-row { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.community .cm-grid { display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr)); margin-block:16px; }
+.community .cm-grid .panel { margin:0; }
+.community .cm-scroll { overflow-x:auto; }
+.community table { width:100%; border-collapse:collapse; text-align:left; font-size:14px; }
+.community :is(th,td) { padding:12px 8px; vertical-align:top; border-bottom:1px solid var(--line); min-width:6em; }
+.community td:has(form) { min-width:16em; }
+.community .cm-pre { white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; }
+.community .cm-list { margin:0; padding:0; list-style:none; }
+.community .cm-list > li { padding:14px 0; border-bottom:1px solid var(--line); }
+.community .featured-item { display:flex; gap:12px; }
+.community .featured-item p { margin:6px 0; }
+.community .featured-item .icon img { width:100%; height:100%; object-fit:cover; }
+.community summary { cursor:pointer; padding-block:6px; }
+.community :is(form:not(.cm-row),fieldset) { display:grid; gap:12px; grid-template-columns:minmax(0,1fr); }
+.community form[aria-busy] { opacity:.65; }
+.community fieldset { min-width:0; padding:16px; border:1px solid var(--line); border-radius:14px; margin:0 0 16px; }
+.community legend { font-weight:600; }
+.community :is(input:not([type=radio],[type=checkbox]),select,textarea) { display:block; box-sizing:border-box; width:100%; min-width:0; max-width:100%; margin-block:5px; font:inherit; padding:10px 12px; border:1px solid var(--line); border-radius:10px; color:inherit; background:var(--md-sys-color-surface); }
+.community .cm-row > input:not([type=radio],[type=checkbox]) { flex:1 1 180px; }
+.community .cm-row > label { max-width:100%; }
+.community textarea { resize:vertical; }
+.community [data-picks] { max-height:300px; overflow:auto; margin-top:12px; }
+.community [data-picks] button { height:auto; max-width:100%; white-space:normal; }

@@ -1,0 +1,13 @@
+{{define "member-admin"}}
+<div class="section-head"><h1>{{if .roles}}身份申请审核{{else}}插件认领审核{{end}}</h1><a href="/admin">← 返回管理后台</a></div>
+<div class="filters"><a href="?status=pending" {{if eq .status "pending"}}class="active"{{end}}>待审</a>
+{{if .roles}}<a href="?status=approved" {{if eq .status "approved"}}class="active"{{end}}>已通过</a><a href="?status=withdrawn" {{if eq .status "withdrawn"}}class="active"{{end}}>已撤回</a>{{else}}<a href="?status=verified" {{if eq .status "verified"}}class="active"{{end}}>已通过</a>{{end}}<a href="?status=rejected" {{if eq .status "rejected"}}class="active"{{end}}>已驳回</a><a href="?status=all" {{if eq .status "all"}}class="active"{{end}}>全部</a></div>
+<p class="muted">{{if .roles}}下方显示申请时的资格快照。通过后授予附加身份，不改变管理权限。{{else}}请核实申请人与仓库的关系。同一插件只能有一位已验证的归属人。{{end}}驳回时必须填写理由。</p>
+<section class="panel"><div class="section-head"><h2>共 {{len .items}} 条</h2></div>
+{{if .items}}<ul class="item-list">{{range .items}}<li class="item"><div class="item-body"><div class="item-head"><span class="tag {{if .pending}}warn{{else}}site{{end}}">{{.label}}</span><div class="item-main"><h3 class="item-title">{{.userNickname}} · {{if $.roles}}{{if eq .roleType "developer"}}开发者{{else}}测评员{{end}}{{else}}<a href="/plugins/{{.pluginId}}">{{or .displayName .repositoryFullName}}</a>{{end}}</h3>
+<div class="list-meta"><span>{{date .createdAt}}</span><code>{{.userId}}</code>{{if not $.roles}}<a href="{{.repositoryHtmlUrl}}" rel="noreferrer">{{.repositoryFullName}}</a><code>{{.pluginPath}}</code>{{end}}</div></div></div>
+{{if $.roles}}<div class="list-meta">申请时：{{if .evidence}}{{if eq .roleType "developer"}}{{.evidence.verifiedPluginCount}} 个已验证插件{{else}}{{.evidence.reviewCount}} 篇已发布测评{{end}}{{else}}暂无资格快照{{end}}</div><p class="muted">申请说明：{{or .note "未填写"}}</p>
+{{else if .claimedNote}}<p class="muted">{{if eq .ownershipStatus "rejected"}}驳回理由{{else}}认领说明{{end}}：{{.claimedNote}}</p>{{end}}
+{{if .pending}}<form data-member="review" data-id="{{.rowId}}" data-route="{{$.route}}"><label>审核批注（驳回必填）<textarea name="note" maxlength="500" rows="2"></textarea></label><div class="list-meta"><button value="{{if $.roles}}approve{{else}}verify{{end}}" class="button primary">通过</button><button value="reject" class="button">驳回</button></div></form>
+{{else if $.roles}}<p class="muted">{{if .reviewedAt}}审核于 {{date .reviewedAt}}{{end}} {{.reviewNote}}</p>{{end}}</div></li>{{end}}</ul>
+{{else}}<p class="empty">暂无符合条件的记录。</p>{{end}}</section>{{end}}

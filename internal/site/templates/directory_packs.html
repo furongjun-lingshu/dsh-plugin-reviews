@@ -1,0 +1,79 @@
+{{define "directory-packs"}}
+<div><h1>整合包</h1><div class="panel">
+  <div class="section-head"><span class="muted">共 {{.total}} 个</span></div>
+  <form action="/packs" method="get" class="search" style="margin-bottom:12px"><input type="search" name="q" value="{{.params.q}}" placeholder="搜名称或用途说明" aria-label="搜索整合包" maxlength="100">{{template "directory-search" "搜索整合包"}}</form>
+  {{if .items}}<ul class="item-list">{{range .items}}
+    <li class="item"><div class="item-body"><div class="item-head"><span class="tag site">第 {{.releaseNumber}} 版</span>
+      <div class="item-main"><h3 class="item-title"><a href="/packs/{{.packId}}">{{.title}}</a></h3>
+        <div class="list-meta"><span class="truncate">{{.purpose}}</span><span>{{.authorNickname}}</span><span>{{.pluginCount}} 个插件</span><span>{{.favoriteCount}} 收藏</span><span>{{date .publishedAt}}</span></div>
+      </div></div></div></li>{{end}}</ul>
+  {{else if .params.q}}<p class="empty" style="margin-bottom:0">没有匹配的整合包（换个关键词，或<a href="/packs">清除筛选</a>）。</p>{{end}}
+  {{template "directory-pagination" .}}
+</div></div>
+{{end}}
+{{define "directory-pack"}}
+<div>{{template "directory-back" (dict "href" "/packs" "label" "返回整合包")}}
+  <header class="article-head">
+    <h1 class="article-title">{{with .selected}}{{.title}}{{else}}整合包{{end}}</h1>
+    <div class="article-meta"><span>作者 {{.authorNickname}}</span>
+      {{with .selected}}<span>第 {{.releaseNumber}} 版</span><span>DSH {{or .dshVersion.value "未知"}}</span>
+        {{if eq .testStatus "tested"}}<span class="tag site">作者已实测</span>{{else}}<span class="tag">未实测</span>{{end}}<span>{{date .publishedAt}}</span>{{end}}
+      {{template "directory-favorite" (dict "kind" "pack" "target" .packId "favorited" .favoritedByMe "user" .user)}}
+      {{if .contentId}}<button type="button" class="button" {{if .user}}data-directory-helpful="{{.contentId}}"{{else}}data-directory-signin{{end}} aria-pressed="{{.helpful.helpful}}">{{if .helpful.helpful}}已标记{{end}}有帮助（{{.helpful.count}}）</button>
+      {{template "directory-report" (dict "kind" "pack_release" "target" .contentId "user" .user)}}{{end}}
+    </div>
+  </header>
+  {{if .fellBack}}<p class="empty" style="margin-top:12px">最新版本已被作者撤回，这里展示的是仍公开的第 {{.selected.releaseNumber}} 版。</p>{{end}}
+  {{if .requestedUnavailable}}<p class="empty" style="margin-top:12px">你指定的第 {{.version}} 版当前不可公开（已撤回或被隐藏）。</p>{{end}}
+  {{if gt (len .releases) 1}}<section class="panel" aria-label="版本历史">
+    <div class="section-head"><h2>版本历史</h2></div>
+    <ul class="directory-row" style="list-style:none;padding:0;margin:0">{{range .releases}}
+      <li>{{if or .withdrawn .hidden}}<span class="button" aria-disabled="true" title="{{if .withdrawn}}作者已撤回{{else}}已被隐藏{{end}}">第 {{.releaseNumber}} 版（不可公开）</span>
+      {{else}}<a href="/packs/{{$.packId}}?v={{.releaseNumber}}" class="button" {{if and $.selected (eq $.selected.releaseNumber .releaseNumber)}}aria-current="page"{{end}}>第 {{.releaseNumber}} 版</a>{{end}}</li>
+    {{end}}</ul>
+  </section>{{end}}
+  {{with .selected}}
+  <section class="panel"><div class="section-head"><h2>用途</h2></div><p style="margin-bottom:0;white-space:pre-wrap">{{.purpose}}</p></section>
+  <section class="panel"><div class="section-head"><h2>组合使用说明</h2></div><div class="review-body">{{md .bodyMarkdown}}</div></section>
+  <section class="panel" aria-label="安装命令">
+    <div class="section-head"><h2>安装（{{len .items}} 个插件）</h2>{{with .commands.copyAll}}<button type="button" class="button" data-directory-copy="{{.}}">复制全部命令</button>{{end}}</div>
+    <p class="muted" style="margin-top:0">命令由每条的安装目标生成；<code>&lt;profile&gt;</code> 请换成你自己的 DSH profile 名。{{if .commands.pendingCount}} 有 {{.commands.pendingCount}} 项资料待核实，未生成命令（批量复制不包含它们）。{{end}}</p>
+    <ol style="list-style:none;padding:0;margin:0">{{range .items}}
+      <li style="border-top:1px solid var(--md-sys-color-outline-variant,#DBE1EA);padding:10px 0">
+        <div class="directory-row"><strong>{{.number}}. <a href="/plugins/{{.pluginId}}">{{.displayName}}</a></strong><span class="muted">插件 {{or .pluginVersion.value "未知"}}</span>{{if .purpose}}<span class="muted">—— {{.purpose}}</span>{{end}}</div>
+        {{if .check}}<div class="muted" style="font-size:12.5px;margin-top:2px">安装核验：{{.check}}</div>{{end}}
+        {{if .command}}<div class="directory-row" style="margin-top:6px"><code style="background:rgba(13,15,19,.06);padding:4px 8px;border-radius:6px;font-size:12.5px;overflow-wrap:anywhere">{{.command}}</code><button type="button" class="button" data-directory-copy="{{.command}}">复制</button>{{with .targetLabel}}<span class="muted">{{.}}</span>{{end}}</div>
+        {{else}}<div style="margin-top:6px"><span class="tag warn">待核实</span> <span class="muted">{{.pendingReason}}</span> {{if .sourceUrl}}<a href="{{.sourceUrl}}" target="_blank" rel="noreferrer noopener">查看来源</a>{{end}}</div>{{end}}
+      </li>{{end}}
+    </ol>
+  </section>
+  {{with .configTemplate}}<section class="panel" aria-label="配置模板">
+    <div class="section-head"><h2>配置模板（可选）</h2><button type="button" class="button" data-directory-copy="{{.}}">复制模板</button></div>
+    <p class="muted" style="margin-top:0">模板里的 API Key、密码等用占位符表示，请在本机填写；本站不会代为应用配置。</p>
+    <pre style="background:#0d0f13;color:#e8f0df;padding:12px;border-radius:8px;overflow-x:auto;font-size:12.5px;margin-bottom:0">{{.}}</pre>
+  </section>{{end}}
+  <section class="panel" aria-label="整合包测评">
+    <div class="section-head"><h2>测评（{{len $.reviews}}）</h2>{{if and $.user $.contentId}}<a href="/packs/{{$.packId}}/review/new?v={{.releaseNumber}}" class="button">写测评</a>{{end}}</div>
+    {{if $.reviews}}<ul class="item-list">{{range $.reviews}}<li class="item"><div class="item-body"><h3><a href="/reviews/{{.reviewId}}">{{.title}}</a></h3><div class="list-meta"><span>{{or .authorNickname .authorId}}</span><span>{{date .createdAt}}</span><span>第 {{.releaseNumber}} 版</span></div></div></li>{{end}}</ul>
+    {{else}}<p class="empty" style="margin-bottom:0">还没有测评。登录后可以写第一篇。</p>{{end}}
+  </section>
+  {{if eq .testStatus "tested"}}<section class="panel" aria-label="作者实测"><div class="section-head"><h2>作者实测</h2></div><p style="margin-top:0"><strong>测试任务：</strong>{{.testTask}}</p><p style="margin-bottom:0;white-space:pre-wrap"><strong>测试结果：</strong>{{.testResult}}</p></section>{{end}}
+  {{if $.comments}}{{template "directory-comments" $}}{{end}}
+  {{else}}<p class="empty">这个整合包当前没有可公开的版本。</p>{{end}}
+  <p class="muted" style="margin-top:24px;font-size:13px"><a href="/feedback?from={{printf "/packs/%s" .packId}}">这一页有问题？反馈给站方</a></p>
+</div>
+{{end}}
+{{define "directory-review"}}
+<div><h1>写整合包测评</h1>
+{{if or (not .selected) .requestedUnavailable}}<p class="empty">这个整合包当前没有可公开的版本，无法测评。</p><p><a href="/packs/{{.packId}}">返回整合包</a></p>
+{{else}}{{with .selected}}<p style="margin-top:0"><a href="/packs/{{$.packId}}?v={{.releaseNumber}}">← 返回整合包</a></p>
+<form class="panel directory-fields" data-directory-form="review" method="post" data-id="{{.releaseId}}">
+  <p class="muted" style="margin:0">正在测评整合包：<strong>{{.title}}</strong>（第 {{.releaseNumber}} 版）</p>
+  <label>标题（1-120 字）<input type="text" name="title" maxlength="120" required></label>
+  <label>正文（Markdown）<textarea name="bodyMarkdown" rows="12" required></textarea></label>
+  <label>DSH 版本（可留空表示未知）<input type="text" name="dshVersion" maxlength="80"></label>
+  <label>判定<select name="verdict"><option value="helpful">真有用</option><option value="harmful">帮倒忙</option><option value="no-difference">没啥差别</option><option value="undetermined" selected>还说不准</option><option value="untestable">没法测</option></select></label>
+  <label>档位<select name="assessmentLevel"><option value="quick">快测</option><option value="standard">标准测评</option><option value="deep">深度审计（标准测评 + 安全审计）</option><option value="security">仅安全审计</option></select></label>
+  <div><button type="submit" class="button primary">发表测评</button></div>
+</form>{{end}}{{end}}</div>
+{{end}}
