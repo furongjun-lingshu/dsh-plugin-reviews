@@ -20,7 +20,7 @@ func TestNavigationBrowser(t *testing.T) {
 		t.Skip("set DSH_DIRECTORY_BROWSER to a Chromium executable")
 	}
 	f := directoryTest(t)
-	f.seed(4)
+	f.seed(15)
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/reviews/probe" {
 			w.Header().Set("Content-Type", "text/html; charset=utf-8")
@@ -32,7 +32,7 @@ try {
   for (const [width, path, slide] of [
     [1440,'/plugins','m-slide-left'], [1280,'/spec?guest=1','m-slide-right'],
     [901,'/packs','m-slide-left'], [900,'/spec','m-slide-right'],
-    [800,'/',''], [390,'/',''], [320,'/plugins','m-slide-left']
+    [800,'/',''], [390,'/plugins/p0',''], [360,'/plugins','m-slide-left'], [320,'/plugins','m-slide-left']
   ]) {
     const frame = document.createElement('iframe');
     frame.width = width; frame.height = 850;
@@ -42,6 +42,15 @@ try {
     const q = sel => doc.querySelector(sel);
     const box = el => el.getBoundingClientRect();
     const css = el => win.getComputedStyle(el);
+    const singleRow = sel => {
+      for (const el of doc.querySelectorAll(sel)) {
+        const kids = [...el.children].filter(c => !(c.tagName === 'INPUT' && c.type === 'hidden') && box(c).width > 0.5 && box(c).height > 0.5);
+        if (kids.length < 2) continue;
+        const mids = kids.map(c => { const r = box(c); return (r.top + r.bottom) / 2; });
+        const maxH = Math.max(...kids.map(c => box(c).height));
+        check(Math.max(...mids) - Math.min(...mids) <= Math.max(16, maxH * 0.6), width + ' ' + path + ' ' + sel + ' wrapped onto multiple rows');
+      }
+    };
     const animation = (el, name) => {
       check(css(el).animationName === (reduced ? 'none' : name), path+' '+width+' expected '+name+' got '+css(el).animationName);
       if (!reduced && el.getClientRects().length) {
@@ -52,11 +61,18 @@ try {
     check(button.textContent.includes(path.includes('guest') ? '登录' : '我的'), 'unexpected login state');
     animation(q('.bamboo-leaf'), 'bamboo-drift');
     if (slide) animation(q('main > *'), slide);
-    else {
+    else if (path === '/') {
       const rows = doc.querySelectorAll('.home-plugin-list > li');
       animation(rows[0], 'm-rise');
       if (!reduced) check(parseFloat(css(rows[1]).animationDelay) > 0, 'no stagger');
     }
+    singleRow('.pagination');
+    singleRow('.pagination form');
+    singleRow('.search');
+    singleRow('.page-topbar');
+    singleRow('.page-topbar-actions');
+    singleRow('.section-head');
+    if (path === '/plugins') check(!!q('.pagination .page-jump-form'), width + ' missing pagination');
     button.click();
     animation(menu, width > 900 ? 'm-menu-down' : 'drawer-in');
     for (const a of menu.getAnimations()) a.finish();

@@ -1,13 +1,13 @@
 {{define "directory-pagination"}}
 {{if .multiple}}<div class="pagination">
-  {{if .prev}}<a href="{{.prev}}" class="button">← 上一页</a>{{else}}<span class="button" aria-disabled="true">← 上一页</span>{{end}}
-  {{if .groups}}<form action="/plugins" method="get" style="display:flex;align-items:center;gap:6px">
+  {{if .prev}}<a href="{{.prev}}" class="button page-nav" aria-label="上一页"><span class="page-arrow" aria-hidden="true">←</span><span class="page-btn-text">上一页</span></a>{{else}}<span class="button page-nav" aria-disabled="true" aria-label="上一页"><span class="page-arrow" aria-hidden="true">←</span><span class="page-btn-text">上一页</span></span>{{end}}
+  {{if .groups}}<form action="/plugins" method="get" class="page-jump-form">
     {{range $k,$v:=.params}}<input type="hidden" name="{{$k}}" value="{{$v}}">{{end}}
-    <label for="directory-page" class="muted" style="font-size:13px">跳转到</label>
-    <input class="page-jump-input" id="directory-page" type="number" name="page" min="1" max="{{.total_pages}}" value="{{.page}}" required>
-    <span class="muted" style="font-size:13px">/ {{.total_pages}} 页</span><button type="submit" class="button">跳转</button>
+    <label for="directory-page" class="muted page-jump-prefix">跳转到</label>
+    <input class="page-jump-input" id="directory-page" type="number" name="page" aria-label="跳转页码" min="1" max="{{.total_pages}}" value="{{.page}}" required>
+    <span class="muted page-jump-total">/ {{.total_pages}}<span class="page-jump-unit"> 页</span></span><button type="submit" class="button page-jump-submit">跳转</button>
   </form>{{else}}<span class="page-now">{{.page}} / {{.total_pages}}</span>{{end}}
-  {{if .next}}<a href="{{.next}}" class="button">下一页 →</a>{{else}}<span class="button" aria-disabled="true">下一页 →</span>{{end}}
+  {{if .next}}<a href="{{.next}}" class="button page-nav" aria-label="下一页"><span class="page-btn-text">下一页</span><span class="page-arrow" aria-hidden="true">→</span></a>{{else}}<span class="button page-nav" aria-disabled="true" aria-label="下一页"><span class="page-btn-text">下一页</span><span class="page-arrow" aria-hidden="true">→</span></span>{{end}}
 </div>{{end}}
 {{end}}
 {{define "directory-badges"}}<span class="tag">{{.tier}}</span><span class="tag{{if .securityAudit}} site{{end}}">{{.audit}}</span>{{if .featured}}<span class="tag site" title="被 {{.featured}} 期精选推荐过">精选 ×{{.featured}}</span>{{end}}{{end}}

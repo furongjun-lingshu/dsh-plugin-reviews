@@ -13,13 +13,15 @@
 {{if .outside}}<div class="panel"><p class="empty">您输入的页面不存在（共 {{.pages}} 页）。</p><a href="{{.first}}">回到第 1 页</a></div>
 {{else if gt .pages 1}}
 <div class="pagination">
-  {{with .prev}}<a href="{{.}}" class="button">← 上一页</a>{{else}}<span class="button" aria-disabled="true">← 上一页</span>{{end}}
-  <form class="reviews-row" action="{{.path}}" method="get">
+  {{with .prev}}<a href="{{.}}" class="button page-nav" aria-label="上一页"><span class="page-arrow" aria-hidden="true">←</span><span class="page-btn-text">上一页</span></a>{{else}}<span class="button page-nav" aria-disabled="true" aria-label="上一页"><span class="page-arrow" aria-hidden="true">←</span><span class="page-btn-text">上一页</span></span>{{end}}
+  <form class="page-jump-form" action="{{.path}}" method="get">
     {{range $k,$v:=.params}}<input type="hidden" name="{{$k}}" value="{{index $v 0}}">{{end}}
-    <label class="muted">第 <input class="page-jump-input" type="number" name="page" aria-label="跳转页码" required min="1" max="{{.pages}}" value="{{.page}}"> / {{.pages}} 页</label>
-    <button class="button" type="submit">跳转</button>
+    <span class="muted page-jump-prefix">第</span>
+    <input class="page-jump-input" type="number" name="page" aria-label="跳转页码" required min="1" max="{{.pages}}" value="{{.page}}">
+    <span class="muted page-jump-total">/ {{.pages}}<span class="page-jump-unit"> 页</span></span>
+    <button class="button page-jump-submit" type="submit">跳转</button>
   </form>
-  {{with .next}}<a href="{{.}}" class="button">下一页 →</a>{{else}}<span class="button" aria-disabled="true">下一页 →</span>{{end}}
+  {{with .next}}<a href="{{.}}" class="button page-nav" aria-label="下一页"><span class="page-btn-text">下一页</span><span class="page-arrow" aria-hidden="true">→</span></a>{{else}}<span class="button page-nav" aria-disabled="true" aria-label="下一页"><span class="page-btn-text">下一页</span><span class="page-arrow" aria-hidden="true">→</span></span>{{end}}
 </div>{{end}}
 {{end}}
 
