@@ -14,13 +14,14 @@
 {{else if gt .pages 1}}
 <div class="pagination">
   {{with .prev}}<a href="{{.}}" class="button page-nav" aria-label="上一页"><span class="page-arrow" aria-hidden="true">←</span><span class="page-btn-text">上一页</span></a>{{else}}<span class="button page-nav" aria-disabled="true" aria-label="上一页"><span class="page-arrow" aria-hidden="true">←</span><span class="page-btn-text">上一页</span></span>{{end}}
-  <form class="page-jump-form" action="{{.path}}" method="get">
-    {{range $k,$v:=.params}}<input type="hidden" name="{{$k}}" value="{{index $v 0}}">{{end}}
-    <span class="muted page-jump-prefix">第</span>
-    <input class="page-jump-input" type="number" name="page" aria-label="跳转页码" required min="1" max="{{.pages}}" value="{{.page}}">
-    <span class="muted page-jump-total">/ {{.pages}}<span class="page-jump-unit"> 页</span></span>
-    <button class="button page-jump-submit" type="submit">跳转</button>
-  </form>
+  <div class="page-jump" data-page-jump data-page="{{.page}}" data-total="{{.pages}}">
+    <button type="button" class="page-jump-trigger" title="点击输入页码跳转" aria-label="第 {{.page}} / {{.pages}} 页，点击输入页码跳转">{{.page}} / {{.pages}}</button>
+    <form class="page-jump-form" action="{{.path}}" method="get" hidden>
+      {{range $k,$v:=.params}}<input type="hidden" name="{{$k}}" value="{{index $v 0}}">{{end}}
+      <input class="page-jump-input" type="number" inputmode="numeric" enterkeyhint="go" name="page" aria-label="跳转页码" required min="1" max="{{.pages}}" value="{{.page}}">
+      <span class="page-jump-total">/ {{.pages}}</span>
+    </form>
+  </div>
   {{with .next}}<a href="{{.}}" class="button page-nav" aria-label="下一页"><span class="page-btn-text">下一页</span><span class="page-arrow" aria-hidden="true">→</span></a>{{else}}<span class="button page-nav" aria-disabled="true" aria-label="下一页"><span class="page-btn-text">下一页</span><span class="page-arrow" aria-hidden="true">→</span></span>{{end}}
 </div>{{end}}
 {{end}}

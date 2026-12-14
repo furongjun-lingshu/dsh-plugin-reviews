@@ -92,7 +92,7 @@ func (f directoryFixture) post(path, body string, code int) core.M {
 func TestDirectoryBrowse(t *testing.T) {
 	f := directoryTest(t)
 	f.page("", "/", "暂无公开评测", "还没有收录任何插件")
-	f.page("", "/spec", "七、规范原文", "统计判定", "点开的记录")
+	f.page("", "/spec", "五种结论怎么选", "实测记录怎么附", "详细规则原文")
 	f.page("", "/plugins", "目录当前为空")
 	f.page("", "/plugins/new", "提交插件需要登录", "提交收录")
 	f.seed(13)

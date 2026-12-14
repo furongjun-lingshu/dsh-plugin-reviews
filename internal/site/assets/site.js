@@ -69,3 +69,49 @@ document.addEventListener('pointerdown', e => {
   el.classList.add('ripple-host'); el.append(dot);
   setTimeout(() => { dot.remove(); if (!el.querySelector('.ripple')) el.classList.remove('ripple-host'); }, 700);
 }, {passive:true});
+
+// Click x / y pagination indicator to type a page number inline.
+document.querySelectorAll('[data-page-jump]').forEach(wrap => {
+  const trigger = wrap.querySelector('.page-jump-trigger');
+  const form = wrap.querySelector('.page-jump-form');
+  const input = form?.querySelector('input[name="page"]');
+  if (!trigger || !form || !input) return;
+  const current = parseInt(wrap.dataset.page, 10) || 1;
+  const total = parseInt(wrap.dataset.total, 10) || 1;
+  let cancelled = false;
+  let submitted = false;
+  const close = (refocus = false) => {
+    form.hidden = true;
+    trigger.hidden = false;
+    input.value = String(current);
+    if (refocus) trigger.focus();
+  };
+  const go = () => {
+    const raw = input.value.trim();
+    const target = parseInt(raw, 10);
+    if (!raw || Number.isNaN(target) || target === current) { close(); return; }
+    input.value = String(Math.min(total, Math.max(1, target)));
+    submitted = true;
+    form.submit();
+  };
+  trigger.addEventListener('click', () => {
+    cancelled = false;
+    submitted = false;
+    trigger.hidden = true;
+    form.hidden = false;
+    input.value = String(current);
+    input.focus();
+    input.select();
+  });
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.preventDefault(); cancelled = true; close(true); }
+  });
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    go();
+  });
+  input.addEventListener('blur', () => {
+    if (cancelled || submitted) { cancelled = false; return; }
+    go();
+  });
+});

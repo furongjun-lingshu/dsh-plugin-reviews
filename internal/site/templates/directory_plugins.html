@@ -1,12 +1,14 @@
 {{define "directory-pagination"}}
 {{if .multiple}}<div class="pagination">
   {{if .prev}}<a href="{{.prev}}" class="button page-nav" aria-label="上一页"><span class="page-arrow" aria-hidden="true">←</span><span class="page-btn-text">上一页</span></a>{{else}}<span class="button page-nav" aria-disabled="true" aria-label="上一页"><span class="page-arrow" aria-hidden="true">←</span><span class="page-btn-text">上一页</span></span>{{end}}
-  {{if .groups}}<form action="/plugins" method="get" class="page-jump-form">
-    {{range $k,$v:=.params}}<input type="hidden" name="{{$k}}" value="{{$v}}">{{end}}
-    <label for="directory-page" class="muted page-jump-prefix">跳转到</label>
-    <input class="page-jump-input" id="directory-page" type="number" name="page" aria-label="跳转页码" min="1" max="{{.total_pages}}" value="{{.page}}" required>
-    <span class="muted page-jump-total">/ {{.total_pages}}<span class="page-jump-unit"> 页</span></span><button type="submit" class="button page-jump-submit">跳转</button>
-  </form>{{else}}<span class="page-now">{{.page}} / {{.total_pages}}</span>{{end}}
+  {{if .groups}}<div class="page-jump" data-page-jump data-page="{{.page}}" data-total="{{.total_pages}}">
+    <button type="button" class="page-jump-trigger" title="点击输入页码跳转" aria-label="第 {{.page}} / {{.total_pages}} 页，点击输入页码跳转">{{.page}} / {{.total_pages}}</button>
+    <form action="/plugins" method="get" class="page-jump-form" hidden>
+      {{range $k,$v:=.params}}<input type="hidden" name="{{$k}}" value="{{$v}}">{{end}}
+      <input class="page-jump-input" type="number" inputmode="numeric" enterkeyhint="go" name="page" aria-label="跳转页码" min="1" max="{{.total_pages}}" value="{{.page}}" required>
+      <span class="page-jump-total">/ {{.total_pages}}</span>
+    </form>
+  </div>{{else}}<span class="page-now">{{.page}} / {{.total_pages}}</span>{{end}}
   {{if .next}}<a href="{{.next}}" class="button page-nav" aria-label="下一页"><span class="page-btn-text">下一页</span><span class="page-arrow" aria-hidden="true">→</span></a>{{else}}<span class="button page-nav" aria-disabled="true" aria-label="下一页"><span class="page-btn-text">下一页</span><span class="page-arrow" aria-hidden="true">→</span></span>{{end}}
 </div>{{end}}
 {{end}}

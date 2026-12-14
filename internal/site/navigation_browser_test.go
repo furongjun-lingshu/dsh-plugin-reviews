@@ -72,7 +72,20 @@ try {
     singleRow('.page-topbar');
     singleRow('.page-topbar-actions');
     singleRow('.section-head');
-    if (path === '/plugins') check(!!q('.pagination .page-jump-form'), width + ' missing pagination');
+    if (path === '/plugins') {
+      const jt = q('.pagination .page-jump-trigger');
+      const jf = q('.pagination .page-jump-form');
+      check(!!jt && !!jf && jf.hidden && jt.textContent.trim().includes('/'), width + ' bad page jump trigger');
+      jt.click();
+      check(jt.hidden && !jf.hidden && doc.activeElement === jf.querySelector('input[name="page"]'), width + ' click did not open page input');
+      singleRow('.pagination');
+      singleRow('.pagination form');
+      doc.activeElement.dispatchEvent(new win.KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));
+      check(!jt.hidden && jf.hidden, width + ' Escape did not close page input');
+    }
+    if (width <= 900) {
+      check(box(q('.nav-bar')).height <= 56, width + ' nav-bar too tall: ' + box(q('.nav-bar')).height);
+    }
     button.click();
     animation(menu, width > 900 ? 'm-menu-down' : 'drawer-in');
     for (const a of menu.getAnimations()) a.finish();

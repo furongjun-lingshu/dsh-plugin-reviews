@@ -2,243 +2,88 @@
     <div>
       {{template "directory-back" (dict "href" "/" "label" "返回首页")}}
       <h1 style="font-size: 26px;margin-bottom: 6px">测评规范</h1>
-      <p class="muted" style="margin-top: 0px;font-size: 13px;line-height: 1.7">
-        写在一篇测评前面：<strong>一篇测评只给一个判定（五状态之一）；不给总分、不用星级；有结论的判定必须带可复核的证据链。</strong>
-        本页是 dsh-bench 测评规范的站内摘要，规则原文见页尾链接。
+      <p class="muted" style="margin-top: 0px;font-size: 14px;line-height: 1.7">
+        本站不打总分、不评星级。每篇评测只给一个明确结论，下结论时附上可供复查的实测记录。
       </p>
 
       <div class="panel">
-        <h2 style="font-size: 16px;margin-top: 0px">一、五状态怎么判</h2>
-        <div style="overflow-x: auto">
-          <table style="width: 100%;border-collapse: collapse;font-size: 13px;line-height: 1.7">
-            <thead>
-              <tr style="text-align: left">
-                <th style="padding:8px 10px;border-bottom:1px solid var(--line,#e3e7dd);vertical-align:top;width: 120px">判定</th>
-                <th style="padding:8px 10px;border-bottom:1px solid var(--line,#e3e7dd);vertical-align:top">什么意思</th>
-                <th style="padding:8px 10px;border-bottom:1px solid var(--line,#e3e7dd);vertical-align:top;width: 110px">证据</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td style="padding:8px 10px;border-bottom:1px solid var(--line,#e3e7dd);vertical-align:top"><strong>真有用</strong></td>
-                <td style="padding:8px 10px;border-bottom:1px solid var(--line,#e3e7dd);vertical-align:top">这次实测里，插件比「不装它」确实多干成了活（有配对读数，不是感觉）。</td>
-                <td style="padding:8px 10px;border-bottom:1px solid var(--line,#e3e7dd);vertical-align:top">≥1 条可复核链接</td>
-              </tr>
-              <tr>
-                <td style="padding:8px 10px;border-bottom:1px solid var(--line,#e3e7dd);vertical-align:top"><strong>帮倒忙</strong></td>
-                <td style="padding:8px 10px;border-bottom:1px solid var(--line,#e3e7dd);vertical-align:top">装它反而更差（同样的活失败更多／更慢／更贵），且方向明确。</td>
-                <td style="padding:8px 10px;border-bottom:1px solid var(--line,#e3e7dd);vertical-align:top">≥1 条</td>
-              </tr>
-              <tr>
-                <td style="padding:8px 10px;border-bottom:1px solid var(--line,#e3e7dd);vertical-align:top"><strong>没啥差别</strong></td>
-                <td style="padding:8px 10px;border-bottom:1px solid var(--line,#e3e7dd);vertical-align:top">这次范围内看不出差别。<strong>「没啥差别」不是绝对一样。</strong></td>
-                <td style="padding:8px 10px;border-bottom:1px solid var(--line,#e3e7dd);vertical-align:top">≥1 条</td>
-              </tr>
-              <tr>
-                <td style="padding:8px 10px;border-bottom:1px solid var(--line,#e3e7dd);vertical-align:top"><strong>还说不准</strong></td>
-                <td style="padding:8px 10px;border-bottom:1px solid var(--line,#e3e7dd);vertical-align:top">数据不够、精度不够、跨阈值——照实说不知道。</td>
-                <td style="padding:8px 10px;border-bottom:1px solid var(--line,#e3e7dd);vertical-align:top">可以没有</td>
-              </tr>
-              <tr>
-                <td style="padding:8px 10px;border-bottom:1px solid var(--line,#e3e7dd);vertical-align:top"><strong>没法测</strong></td>
-                <td style="padding:8px 10px;border-bottom:1px solid var(--line,#e3e7dd);vertical-align:top">装不上／环境不支持／任务不适用——<strong>分别写原因</strong>。</td>
-                <td style="padding:8px 10px;border-bottom:1px solid var(--line,#e3e7dd);vertical-align:top">可以没有</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <h2 style="font-size: 16px;margin-top: 0px">一、五种结论怎么选</h2>
+        <ul style="list-style: none;margin: 0;padding: 0;font-size: 13.5px;line-height: 1.65">
+          <li style="display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line,#e3e7dd);align-items:start">
+            <div><strong>真有用</strong><br><span class="tag site" style="margin-top:4px">需附记录</span></div>
+            <div>装上后确实比不装更能把活干成，或明显更省时、更稳。</div>
+          </li>
+          <li style="display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line,#e3e7dd);align-items:start">
+            <div><strong>帮倒忙</strong><br><span class="tag site" style="margin-top:4px">需附记录</span></div>
+            <div>装上后反而更差——更容易出错、拖慢速度或白花开销。</div>
+          </li>
+          <li style="display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line,#e3e7dd);align-items:start">
+            <div><strong>没啥差别</strong><br><span class="tag site" style="margin-top:4px">需附记录</span></div>
+            <div>在本次测试的场景里，装和不装效果差不多（不代表所有场景都一样）。</div>
+          </li>
+          <li style="display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line,#e3e7dd);align-items:start">
+            <div><strong>还说不准</strong><br><span class="tag" style="margin-top:4px">记录可选</span></div>
+            <div>样本太少或结果忽好忽坏，暂时给不出明确判断，照实说明即可。</div>
+          </li>
+          <li style="display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;padding:10px 0 2px;align-items:start">
+            <div><strong>没法测</strong><br><span class="tag" style="margin-top:4px">记录可选</span></div>
+            <div>装不上、环境不支持或场景不适用，写清具体卡在哪一步。</div>
+          </li>
+        </ul>
       </div>
 
       <div class="panel">
-        <h2 style="font-size: 16px;margin-top: 0px">二、证据链怎么写</h2>
-        <ul style="font-size: 13px;line-height: 1.7;margin-top: 4px;padding-left: 20px">
-          <li>每行一条：<code>链接</code> 或 <code>链接 | 备注</code>，一篇最多 10 条。</li>
-          <li>链接必须能点开（http/https），能复现、能复核：配对 A/B 读数、门禁输出、复现步骤、日志。</li>
-          <li>不接受感受、裸域名、空串；「真有用／帮倒忙／没啥差别」至少 1 条，「还说不准／没法测」可以没有。</li>
+        <h2 style="font-size: 16px;margin-top: 0px">二、实测记录怎么附</h2>
+        <ul style="font-size: 13.5px;line-height: 1.75;margin-top: 4px;padding-left: 20px">
+          <li>每行写一条可点开的网址，格式为 <code>链接</code> 或 <code>链接 | 简短说明</code>，最多 10 条。</li>
+          <li>内容应能让别人复查或复现：比如对比测试日志、跑分输出、复现步骤或提交对比页。</li>
+          <li>不要只填主页域名或个人主观感受；选了「真有用 / 帮倒忙 / 没啥差别」必须附至少 1 条有效链接。</li>
         </ul>
-        <p class="muted" style="font-size: 12px;margin-bottom: 0px">
-          例：<code>https://github.com/.../compare/a...b | 配对 A/B 前后各 5 次读数</code>
+        <p class="muted" style="font-size: 12.5px;margin-bottom: 0px">
+          示例：<code>https://github.com/.../compare/a...b | 装与不装各跑 5 轮对比记录</code>
         </p>
       </div>
 
       <div class="panel">
-        <h2 style="font-size: 16px;margin-top: 0px">三、档位决定能说什么</h2>
-        <ul style="font-size: 13px;line-height: 1.7;margin-top: 4px;padding-left: 20px">
-          <li><strong>体验快测</strong>：装一遍、用一遍，只记「查到什么、结果怎样」；不出五状态、不进能力榜；禁用「通过／合格」这类词。</li>
-          <li><strong>标准测评</strong>：配对对照 + 统计判定，才能出五状态。本站线上提交按这个口径收：五状态 + 证据链。</li>
-          <li><strong>深度审计</strong>：标准测评 + 安全六威胁全项；未测就写「未测」。</li>
+        <h2 style="font-size: 16px;margin-top: 0px">三、三种评测深度</h2>
+        <ul style="font-size: 13.5px;line-height: 1.75;margin-top: 4px;padding-left: 20px;margin-bottom: 0">
+          <li><strong>体验快测</strong>：实际装一遍、用一遍，记录上手体验和踩坑，不下正式能力结论。</li>
+          <li><strong>标准测评</strong>：做「装 vs 不装」对比实测，给出五选一结论并附实测链接（本站默认标准）。</li>
+          <li><strong>深度审计</strong>：在标准测评基础上补充安全风险排查；没测到的项目直接写「未测」。</li>
         </ul>
       </div>
 
       <div class="panel">
-        <h2 style="font-size: 16px;margin-top: 0px">四、三条硬规矩</h2>
-        <ol style="font-size: 13px;line-height: 1.7;margin-top: 4px;padding-left: 20px">
-          <li><strong>不给总分、不用星级</strong>：能力／花费／安全分开说，不合成一个数，不搞全能总榜。</li>
-          <li><strong>装不上就写装不上</strong>：能力「没法测」+ 安装环节「失败」分开记，不编分数凑数。</li>
-          <li><strong>未测就写「未测」，不留空</strong>；效果只管 90 天，到期自动退出推荐（改日期不算续期）。</li>
+        <h2 style="font-size: 16px;margin-top: 0px">四、写作与提交原则</h2>
+        <ol style="font-size: 13.5px;line-height: 1.75;margin-top: 4px;padding-left: 20px;margin-bottom: 0">
+          <li><strong>说人话、讲事实</strong>：用平实好懂的中文直接说现象和数据，少堆行业黑话，也别用「神级 / 彻底 / 非常 / 最强」这类夸张词；插件名、版本号、命令和链接照原样写。</li>
+          <li><strong>不打分、不凑数</strong>：效果、开销、安全性分开说，不合成单一总分；装不上就写装不上，没测过就写「未测」，不要留空或靠猜。</li>
+          <li><strong>写清测试环境</strong>：注明被测插件版本、DSH 版本和操作系统，方便后来人对照。</li>
+          <li><strong>90 天时效</strong>：插件和模型更新很快，单篇评测的推荐参考期为 90 天，到期后不再自动推荐。</li>
         </ol>
       </div>
 
       <div class="panel">
-        <h2 style="font-size: 16px;margin-top: 0px">五、用词规范</h2>
-        <p class="muted" style="margin-top: 0px;font-size: 13px;line-height: 1.7">
-          站内测评正文、插件简介、结论速览、表格、评论回复、给作者的反馈都照此写；代码、命令输出、录屏里用户的原话、内部工作笔记不适用。
-        </p>
-
-        <ol class="wording-rules">
-          <li>
-            <strong>用初中词汇</strong>
-            <span>换掉一个词，意思不变，就换</span>
-          </li>
-          <li>
-            <strong>一句说一件事</strong>
-            <span>超过 30 字就拆开</span>
-          </li>
-          <li>
-            <strong>不用英文</strong>
-            <span>除插件名、版本号、命令与路径、DSH / DeepSeek、网址</span>
-          </li>
-          <li>
-            <strong>不用专有词</strong>
-            <span>见下面的替换表</span>
-          </li>
-          <li>
-            <strong>不堆修饰词</strong>
-            <span>程度、肯定、夸张、语气、推测、方式</span>
-          </li>
-        </ol>
-
-        <div class="wording-cols">
-          <div>
-            <p class="side-title" style="margin-top: 0px">
-              专有词 → 换成
-            </p>
-            <table class="wording-table">
-              <tbody>
-                <tr><td><code>范式</code></td><td>做法</td></tr>
-              <tr><td><code>契约</code></td><td>要求</td></tr>
-              <tr><td><code>闸门 / 门槛</code></td><td>限制</td></tr>
-              <tr><td><code>证据链</code></td><td>能点开的记录</td></tr>
-              <tr><td><code>配对对照</code></td><td>一组装、一组不装，做同样的事</td></tr>
-              <tr><td><code>统计判定</code></td><td>按次数比</td></tr>
-              <tr><td><code>渐进披露</code></td><td>先给一点，再给更多</td></tr>
-              <tr><td><code>鉴权</code></td><td>身份检查</td></tr>
-              <tr><td><code>闭环</code></td><td>写完能读回</td></tr>
-              <tr><td><code>飞轮</code></td><td>反复积累</td></tr>
-              <tr><td><code>口径 / 档位</code></td><td>标准、等级</td></tr>
-              <tr><td><code>落盘</code></td><td>存到本地</td></tr>
-              <tr><td><code>开箱</code></td><td>装完就能用</td></tr>
-              <tr><td><code>生态</code></td><td>插件圈</td></tr>
-              <tr><td><code>元认知</code></td><td>自我检查</td></tr>
-              <tr><td><code>归因</code></td><td>找原因</td></tr>
-              <tr><td><code>维度</code></td><td>方面</td></tr>
-              <tr><td><code>召回</code></td><td>找回来</td></tr>
-              <tr><td><code>注入</code></td><td>塞进对话</td></tr>
-              <tr><td><code>上下文</code></td><td>对话内容</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <div>
-            <p class="side-title" style="margin-top: 0px">
-              英文 → 换成
-            </p>
-            <table class="wording-table">
-              <tbody>
-                <tr><td><code>Node</code></td><td>运行环境</td></tr>
-              <tr><td><code>npm</code></td><td>安装工具</td></tr>
-              <tr><td><code>API</code></td><td>网页接口</td></tr>
-              <tr><td><code>HTTP</code></td><td>网页请求</td></tr>
-              <tr><td><code>SQLite</code></td><td>本地数据库</td></tr>
-              <tr><td><code>MIT / BSD / Apache</code></td><td>开源许可</td></tr>
-              <tr><td><code>beta / rc</code></td><td>测试版</td></tr>
-              <tr><td><code>issue</code></td><td>问题</td></tr>
-              <tr><td><code>tag / commit / release</code></td><td>版本标记、提交记录、发布页</td></tr>
-              <tr><td><code>profile</code></td><td>配置</td></tr>
-              <tr><td><code>demo</code></td><td>演示</td></tr>
-              <tr><td><code>star</code></td><td>星</td></tr>
-              </tbody>
-            </table>
-            <p class="muted" style="font-size: 12px;margin-bottom: 0px">
-              可以用：插件名、版本号、命令与路径、DSH / DeepSeek、网址。
-            </p>
-          </div>
-        </div>
-
-        <p class="side-title" style="margin-top: 18px">
-          禁用的修饰词
-        </p>
-        <div class="wording-banned">
-          <p><strong>程度</strong><code>非常</code><code>十分</code><code>极其</code><code>特别</code><code>相当</code><code>比较</code><code>挺</code><code>蛮</code><code>太</code><code>很</code><code>更</code><code>尤其</code><code>格外</code></p>
-              <p><strong>肯定强调</strong><code>真的</code><code>确实</code><code>实在</code><code>的确</code><code>明明</code></p>
-              <p><strong>夸张</strong><code>大幅</code><code>显著</code><code>明显</code><code>彻底</code><code>完全</code><code>全部</code><code>所有</code><code>几乎</code><code>基本上</code></p>
-              <p><strong>语气</strong><code>其实</code><code>竟然</code><code>居然</code><code>简直</code><code>反倒</code><code>反而</code></p>
-              <p><strong>推测</strong><code>大概</code><code>可能</code><code>也许</code><code>似乎</code><code>好像</code><code>恐怕</code></p>
-              <p><strong>方式</strong><code>好好地</code><code>牢牢</code><code>狠狠地</code><code>慢慢地</code><code>快速地</code><code>仔细地</code><code>认真地</code></p>
-        </div>
-        <p class="muted" style="font-size: 12px;margin-bottom: 0px">
-          例外：<strong>「最」</strong>在客观比较里可以用（星最多、版本最高），在评价里不能用（最好用、最强）。
-        </p>
-
-        <details class="wording-more">
-          <summary>正反例、发布前自查与检查脚本</summary>
-          <table class="wording-table">
-            <thead>
-              <tr>
-                <th style="padding:8px 10px;border-bottom:1px solid var(--line,#e3e7dd);vertical-align:top;width: 45%">反面</th>
-                <th style="padding:8px 10px;border-bottom:1px solid var(--line,#e3e7dd);vertical-align:top">正面</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td style="padding:8px 10px;border-bottom:1px solid var(--line,#e3e7dd);vertical-align:top">它是唯一有公开标准测评判定的</td><td style="padding:8px 10px;border-bottom:1px solid var(--line,#e3e7dd);vertical-align:top">十个插件里，只有它有一份公开报告，报告写的是「有用」</td></tr>
-              <tr><td style="padding:8px 10px;border-bottom:1px solid var(--line,#e3e7dd);vertical-align:top">不装的那一组连工具都不存在</td><td style="padding:8px 10px;border-bottom:1px solid var(--line,#e3e7dd);vertical-align:top">不装的那一组，写的时候报「找不到工具」</td></tr>
-              <tr><td style="padding:8px 10px;border-bottom:1px solid var(--line,#e3e7dd);vertical-align:top">有 27 个依赖，是最重的</td><td style="padding:8px 10px;border-bottom:1px solid var(--line,#e3e7dd);vertical-align:top">装它要顺带装 27 个东西</td></tr>
-              <tr><td style="padding:8px 10px;border-bottom:1px solid var(--line,#e3e7dd);vertical-align:top">引擎区间是硬闸门</td><td style="padding:8px 10px;border-bottom:1px solid var(--line,#e3e7dd);vertical-align:top">你的 DSH 版本不在它写的范围里，它就装不上</td></tr>
-              <tr><td style="padding:8px 10px;border-bottom:1px solid var(--line,#e3e7dd);vertical-align:top">主动注入等于吃对话内容</td><td style="padding:8px 10px;border-bottom:1px solid var(--line,#e3e7dd);vertical-align:top">它每次都把记忆塞进对话，占地方</td></tr>
-            </tbody>
-          </table>
-          <ul style="font-size: 13px;line-height: 1.7;margin: 0;padding-left: 20px;list-style: none">
-            <li>☐ 通读一遍，有没有一个初中生看不懂的词</li>
-              <li>☐ 搜一遍英文字母，除例外五项外还有没有</li>
-              <li>☐ 搜禁用词，命中即改</li>
-              <li>☐ 每句是不是只说了一件事</li>
-              <li>☐ 跑一遍检查脚本，error 清零</li>
-          </ul>
-          <pre class="wording-code">
-            <code>npm run check:wording
-node scripts/check-wording.mjs assessment/2026-10.md
-node scripts/check-wording.mjs --strict docs/x.md</code>
-          </pre>
-          <p class="muted" style="font-size: 12px;margin: 0">
-            只对「对外文字」生效，不扫技术文档；接口清单、部署说明里的 API、HTTP 是准确说法，不该改。
-          </p>
-        </details>
-        <p class="muted" style="font-size: 12px;margin-bottom: 0px">
-          本页是摘要，完整版见仓库 <code>docs/用词规范.md</code>。
-        </p>
-      </div>
-
-      <div class="panel">
-        <h2 style="font-size: 16px;margin-top: 0px">六、提交前自查</h2>
-        <ul style="font-size: 13px;line-height: 1.7;margin-top: 4px;padding-left: 20px;list-style: none">
-          <li>☐ 判定是五状态之一，且与正文结论一致</li>
-          <li>☐ 有结论的判定，附了至少 1 条可点开的证据链接</li>
-          <li>☐ 写清了被测版本、DSH 版本与环境</li>
-          <li>☐ 没写总分、星级、全能排名</li>
-          <li>☐ 没测的部分写了「未测」</li>
+        <h2 style="font-size: 16px;margin-top: 0px">五、发布前快速检查</h2>
+        <ul style="font-size: 13.5px;line-height: 1.75;margin-top: 4px;padding-left: 20px;list-style: none;margin-bottom: 0">
+          <li>☐ 结论选对了五状态之一，且和正文实测一致</li>
+          <li>☐ 下了明确结论时，已附至少 1 条能点开的实测记录</li>
+          <li>☐ 写明了插件版本、DSH 版本与测试环境</li>
+          <li>☐ 没写星级/总分，没测的部分老实标了「未测」</li>
         </ul>
       </div>
 
       <div class="panel">
-        <h2 style="font-size: 16px;margin-top: 0px">七、规范原文（dsh-bench）</h2>
-        <ul style="font-size: 13px;line-height: 1.7;margin-top: 4px;padding-left: 20px">
-          <li><a href="https://github.com/FuRongJun-1999/dsh-bench/blob/main/docs/spec/%E5%B7%A5%E7%A8%8B%E5%8D%8F%E8%AE%AE%E6%89%8B%E5%86%8C-v1.1.md" target="_blank" rel="noreferrer">工程协议手册 v1.1（判定算法、证据与治理）</a></li>
+        <h2 style="font-size: 16px;margin-top: 0px">六、详细规则原文（dsh-bench）</h2>
+        <ul style="font-size: 13.5px;line-height: 1.75;margin-top: 4px;padding-left: 20px;margin-bottom: 0">
+          <li><a href="https://github.com/FuRongJun-1999/dsh-bench/blob/main/docs/spec/%E5%B7%A5%E7%A8%8B%E5%8D%8F%E8%AE%AE%E6%89%8B%E5%86%8C-v1.1.md" target="_blank" rel="noreferrer">工程协议手册 v1.1（判定规则与证据要求）</a></li>
           <li><a href="https://github.com/FuRongJun-1999/dsh-bench/blob/main/docs/spec/%E6%8F%92%E4%BB%B6%E6%B5%8B%E8%AF%84%E7%AB%99-%E6%96%B9%E6%A1%88v3.0-%E5%AE%8C%E6%95%B4%E4%BF%AE%E8%AE%A2%E7%89%88.md" target="_blank" rel="noreferrer">插件测评站方案 v3.0（完整修订版）</a></li>
-          <li><a href="https://github.com/FuRongJun-1999/dsh-bench/blob/main/docs/spec/%E7%AB%AF%E5%88%B0%E7%AB%AF%E9%AA%8C%E8%AF%81%E8%AE%A1%E5%88%92-v0.md" target="_blank" rel="noreferrer">端到端验证计划 v0（§7 判定算法边界回归表）</a></li>
+          <li><a href="https://github.com/FuRongJun-1999/dsh-bench/blob/main/docs/spec/%E7%AB%AF%E5%88%B0%E7%AB%AF%E9%AA%8C%E8%AF%81%E8%AE%A1%E5%88%92-v0.md" target="_blank" rel="noreferrer">端到端验证计划 v0（判定边界参考）</a></li>
         </ul>
       </div>
 
-      <p class="muted" style="font-size: 12px">
-        想直接开始写？去 <a href="/reviews">评测列表</a> 或 <a href="/me">我的评测</a> 里发起一篇；提交前回本页对一遍自查清单。
+      <p class="muted" style="font-size: 13px">
+        准备好了？去 <a href="/plugins">插件目录</a> 挑一个插件，或在 <a href="/me">我的评测</a> 里继续编辑草稿。
       </p>
     </div>
 {{end}}

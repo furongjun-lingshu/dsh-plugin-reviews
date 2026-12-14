@@ -21,7 +21,7 @@
   animation: m-menu-down var(--md-sys-motion-duration-short4)
     var(--md-sys-motion-easing-emphasized-decelerate) backwards;
 }
-.mobile-only{display:none}#site-notice{position:fixed;z-index:2000;bottom:100px;left:50%;translate:-50%;max-width:min(90vw,600px);width:max-content;box-shadow:var(--md-sys-elevation-level3);overflow-wrap:anywhere}
+.mobile-only{display:none}#site-notice{position:fixed;z-index:2000;bottom:calc(var(--nav-bar-height,54px) + 16px + env(safe-area-inset-bottom, 0px));left:50%;translate:-50%;max-width:min(90vw,600px);width:max-content;box-shadow:var(--md-sys-elevation-level3);overflow-wrap:anywhere}
 @media (max-width: 900px) {
   .desktop-only { display: none; }
   .mobile-only { display: block; }
