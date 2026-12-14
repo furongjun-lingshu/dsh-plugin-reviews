@@ -19,4 +19,4 @@
 | [internal](internal) | 账号、目录、投稿、整合包、讨论区、媒体、队列和备份 |
 | [deploy](deploy) · [docker](docker) | systemd、Compose 与 Nginx 配置 |
 
-发布包仅由 Actions 生成，不会自动部署。不要提交数据库、用户附件、环境密钥、证书或编译产物。旧版规划仅供历史对照。
+发布包仅由 Actions 生成，不会自动部署。不要提交数据库、用户附件、环境密钥、证书或编译产物。
