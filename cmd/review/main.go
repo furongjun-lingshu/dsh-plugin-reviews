@@ -28,9 +28,9 @@ import (
 	"review/internal/member"
 	"review/internal/ops"
 	"review/internal/packs"
+	"review/internal/schema"
 	"review/internal/site"
 	"review/internal/worker"
-	"review/migrations"
 )
 
 func routes(a *core.App) (*site.Site, error) {
@@ -46,7 +46,7 @@ func env(key, fallback string) string {
 	return fallback
 }
 func check(db *sql.DB) error {
-	names, err := fs.Glob(migrations.Files, "*.sql")
+	names, err := fs.Glob(schema.Files, "*.sql")
 	if err != nil {
 		return err
 	}

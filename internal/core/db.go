@@ -13,7 +13,7 @@ import (
 	"time"
 
 	_ "modernc.org/sqlite"
-	"review/migrations"
+	"review/internal/schema"
 )
 
 func Open(file string) (*sql.DB, error) {
@@ -50,7 +50,7 @@ func Now() int64 { return time.Now().UnixMilli() }
 
 // Migration files which rebuild referenced tables disable FK enforcement before BEGIN.
 // Run the body and register the filename in one transaction on a single connection.
-func Migrate(db *sql.DB) error { return migrate(db, migrations.Files) }
+func Migrate(db *sql.DB) error { return migrate(db, schema.Files) }
 func migrate(db *sql.DB, files fs.FS) error {
 	names, err := fs.Glob(files, "*.sql")
 	if err != nil {

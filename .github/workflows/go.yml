@@ -2,29 +2,86 @@ name: Go CI
 on:
   push:
   pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
+
+env:
+  GOTOOLCHAIN: local
+  CGO_ENABLED: '0'
+  DSH_REVIEW_DISCOVERY_DAILY: '0'
+  DSH_REVIEW_CATALOG_OFFLINE: '1'
+
 jobs:
-  test:
+  verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
       - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
           cache: true
-      - run: go mod verify
-      - run: go vet ./...
+      - run: go mod download && go mod verify
+      - run: go vet -mod=readonly ./...
       - run: go test -mod=readonly -count=1 ./...
-      - run: CGO_ENABLED=0 go build -mod=readonly -trimpath -o "$RUNNER_TEMP/review" ./cmd/review
-      - name: Smoke test on a new database
-        run: |
-          export DSH_REVIEW_DB_PATH="$RUNNER_TEMP/review-ci/data/app.sqlite"
-          "$RUNNER_TEMP/review" migrate
-          "$RUNNER_TEMP/review" check
-      - name: Check Compose and image builds
+      - name: Validate Compose and build both images
         working-directory: docker
         run: |
           cp .env.example .env
           docker compose config --quiet
           docker compose build
+
+  package:
+    if: github.event_name != 'pull_request'
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: true
+      - name: Compile and package Linux amd64, Linux arm64 and Windows amd64
+        shell: bash
+        run: |
+          set -euo pipefail
+          go mod download && go mod verify
+          mkdir -p dist
+          for target in linux-amd64 linux-arm64 windows-amd64; do
+            export GOOS="${target%-*}" GOARCH="${target#*-}"
+            stage="$RUNNER_TEMP/review-$target"
+            mkdir -p "$stage"
+            exe=review
+            if [[ "$GOOS" == windows ]]; then exe=review.exe; fi
+            go build -mod=readonly -trimpath -buildvcs=false -ldflags='-s -w' -o "$stage/$exe" ./cmd/review
+            cp .env.example 部署.md "$stage/"
+            printf '%s\n' "$GITHUB_SHA" > "$stage/REVISION"
+            if [[ "$target" == linux-amd64 ]]; then
+              export DSH_REVIEW_DB_PATH="$RUNNER_TEMP/check/data/app.sqlite"
+              export DSH_REVIEW_MEDIA_DIR="$RUNNER_TEMP/check/data/media"
+              export BACKUP_ROOT="$RUNNER_TEMP/check/backups"
+              (cd "$stage" && ./review migrate && ./review check && ./review backup)
+            fi
+            if [[ "$GOOS" == linux ]]; then
+              install -Dm644 deploy/dsh-review-web.service "$stage/deploy/dsh-review-web.service"
+              tar -C "$stage" -czf "dist/review-$target.tar.gz" review REVISION .env.example 部署.md deploy/dsh-review-web.service
+            else
+              (cd "$stage" && zip -q "$GITHUB_WORKSPACE/dist/review-$target.zip" review.exe REVISION .env.example 部署.md)
+            fi
+          done
+          cd dist
+          sha256sum review-* > SHA256SUMS.txt
+          sha256sum --check SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: review-${{ github.sha }}-${{ github.run_attempt }}
+          path: dist/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30

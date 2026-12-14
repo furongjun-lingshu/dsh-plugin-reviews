@@ -6,8 +6,7 @@
 !internal/**/*.go
 !internal/site/templates/*.html
 !internal/site/assets/**
-!migrations/*.go
-!migrations/*.sql
+!internal/schema/*.sql
 !docker/*.Dockerfile
 !docker/nginx/**/*.conf
 **/*_test.go

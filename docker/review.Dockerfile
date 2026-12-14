@@ -5,7 +5,6 @@ COPY go.mod go.sum ./
 RUN go mod download
 COPY cmd/review/ ./cmd/review/
 COPY internal/ ./internal/
-COPY migrations/ ./migrations/
 RUN go build -mod=readonly -trimpath -o /out/review ./cmd/review
 
 # Go embeds migrations, templates, static assets and tzdata. Keep trusted roots for GitHub.
