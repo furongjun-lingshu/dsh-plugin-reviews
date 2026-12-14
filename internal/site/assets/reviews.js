@@ -44,7 +44,12 @@ function detail(container) {
   helpful?.addEventListener('click', () => action(helpful, async () => {
     const data = await api(`/api/reviews/${id}/helpful`, 'POST', {});
     helpful.setAttribute('aria-pressed', String(data.helpful));
-    helpful.querySelector('.count-value').textContent = data.count;
+    const count = helpful.querySelector('.count-value');
+    count.textContent = data.count;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      count.classList.add('is-tick');
+      count.addEventListener('animationend', () => count.classList.remove('is-tick'), {once: true});
+    }
   }));
   const edit = container.querySelector('[data-review-edit]');
   edit?.addEventListener('click', () => action(edit, async () => {

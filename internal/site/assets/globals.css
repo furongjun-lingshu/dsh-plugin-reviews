@@ -791,10 +791,7 @@ p {
   }
 }
 
-/* 评测页标题：插件评测 → / 整合包评测 ←，点标题切换评测类型。
-   两个页签共用 /reviews 这一个路径（只有 ?tab= 不同），App Router 不会重挂页面，
-   所以切换动效由 components/reviews-tab-switch.tsx 在客户端补：点标题先离场，
-   新面板挂载时再按同一方向入场。这里只放形状与那两段动画。 */
+/* 评测类型切换由 reviews.js 单独处理，共用 /reviews 路径。 */
 .reviews-switch-head {
   display: flex;
   align-items: center;
@@ -2000,18 +1997,7 @@ label {
 
 /* ============================================================ 动效层（motion-）
  *
- * 与参考工作区 `面板\panel\cmd\panel\web\motion.css` 同一套家规，规则本身写在
- * `src/components/motion/engine.ts`（JS 侧：什么时候加类、什么时候摘类、减少动效时不加类）。
- * 这里只负责"长什么样"，四条纪律：
- *   1. **入场一次性**：JS 加类 → 动画跑完 → 摘类，永不常驻（否则重渲染会重播，像闪屏）；
- *   2. **只动 transform / opacity / color**：绝不动 width/height/top/left，不动布局；
- *   3. 时长 120–340ms（用 M3 令牌），手感要跟手；
- *   4. `prefers-reduced-motion: reduce` 全部关闭（文件末尾有总开关，JS 侧也不会加类）。
- *
- * 命名统一成三组，一眼能看出归属：
- *   `m-*`      keyframes（m-rise / m-slide-right / m-ripple …）
- *   `motion-*` 由 JS 一次性挂上的入场类
- *   `.is-*`    状态类（如 .is-tick）
+ * theme.js 在绘制前标记站内导航，site.js 清理标记。只移动正文，不移动固定导航。
  */
 
 /* ---------------------------------------------------------------- keyframes */
@@ -2117,43 +2103,46 @@ label {
 }
 
 /* ------------------------------------------------------------ 栏目切换 / 入场 */
-.motion-slide-in-right {
+[data-entry='right'] .site-main > * {
   animation: m-slide-right var(--md-sys-motion-duration-medium2)
-    var(--md-sys-motion-easing-emphasized-decelerate) both;
+    var(--md-sys-motion-easing-emphasized-decelerate) backwards;
 }
-.motion-slide-in-left {
+[data-entry='left'] .site-main > * {
   animation: m-slide-left var(--md-sys-motion-duration-medium2)
-    var(--md-sys-motion-easing-emphasized-decelerate) both;
+    var(--md-sys-motion-easing-emphasized-decelerate) backwards;
 }
-/* 页面入场：容器加 `.motion-enter`，直接子元素按 --i 依次升起 */
-.motion-enter > * {
+/* 每次只动一层，避免外框、内容一起位移。 */
+[data-entry='rise'] .site-main > :not(:has([data-motion-panel], .item-list, .forum-board-grid, .panel tbody)),
+[data-entry='rise'] .site-main [data-motion-panel] {
   animation: m-rise var(--md-sys-motion-duration-medium2)
-    var(--md-sys-motion-easing-emphasized-decelerate) both;
-  animation-delay: calc(var(--i, 0) * 45ms);
+    var(--md-sys-motion-easing-emphasized-decelerate) backwards;
 }
-/* 第 13 个之后不再递增（否则长列表要等 1 秒才开始出现） */
-.motion-enter > *:nth-child(n + 13) {
-  animation-delay: 0.54s;
+/* 对应 article-layout 的三种阅读顺序。 */
+@media (min-width: 1280px) {
+  [data-entry='rise'] .article-layout > .article-shell { animation-delay: 60ms; }
+  [data-entry='rise'] .article-layout > .article-side { animation-delay: 120ms; }
 }
-/* 列表行与表格行：步长更小，因为行数可能很多 */
-.motion-rows > * {
+@media (max-width: 1279px) {
+  [data-entry='rise'] .article-layout > .article-side { animation-delay: 60ms; }
+  [data-entry='rise'] .article-layout > .article-rail { animation-delay: 120ms; }
+}
+[data-entry='rise'] .site-main :is(.item-list, .forum-board-grid, .panel tbody) > :not(.item-list .item-list > *, [data-motion-panel] *) {
   animation: m-rise var(--md-sys-motion-duration-medium1)
-    var(--md-sys-motion-easing-emphasized-decelerate) both;
-  animation-delay: calc(var(--i, 0) * 22ms);
+    var(--md-sys-motion-easing-emphasized-decelerate) backwards;
+  animation-delay: var(--row-delay, 0ms);
+  animation-delay: min(220ms, calc((sibling-index() - 1) * 22ms));
 }
-.motion-rows > *:nth-child(n + 17) {
-  animation-delay: 0.35s;
-}
-/* 详情页面板：由 JS 按视觉顺序逐个挂上（所以这里用类，不用父选择器） */
-.motion-panel {
-  animation: m-rise var(--md-sys-motion-duration-medium2)
-    var(--md-sys-motion-easing-emphasized-decelerate) both;
-  animation-delay: calc(var(--i, 0) * 60ms);
+@supports not (animation-delay: calc(sibling-index() * 1ms)) {
+  [data-entry='rise'] :is(.item-list, .forum-board-grid, .panel tbody) > :nth-child(2) { --row-delay: 22ms; }
+  [data-entry='rise'] :is(.item-list, .forum-board-grid, .panel tbody) > :nth-child(3) { --row-delay: 44ms; }
+  [data-entry='rise'] :is(.item-list, .forum-board-grid, .panel tbody) > :nth-child(4) { --row-delay: 66ms; }
+  [data-entry='rise'] :is(.item-list, .forum-board-grid, .panel tbody) > :nth-child(n + 5) { --row-delay: 88ms; }
 }
 
 /* ------------------------------------------------------------------ 状态类 */
-.is-tick {
-  animation: m-tick 0.7s var(--md-sys-motion-easing-standard) both;
+.count-value.is-tick {
+  display: inline-block;
+  animation: m-tick var(--md-sys-motion-duration-medium2) var(--md-sys-motion-easing-standard);
 }
 
 /* ---------------------------------------------------------------- 按压涟漪 */
@@ -2341,8 +2330,6 @@ button:not(:disabled):active,
   z-index: 1002;
   width: 264px;
   transform-origin: top right;
-  animation: m-menu-down var(--md-sys-motion-duration-short4)
-    var(--md-sys-motion-easing-emphasized-decelerate) both;
 }
 /* 头像：触发键里是 22px 小圆，菜单头部是 36px 圆 */
 .account-avatar {

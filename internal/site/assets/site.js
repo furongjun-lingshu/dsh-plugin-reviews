@@ -43,13 +43,23 @@ document.getElementById('logout')?.addEventListener('click', async () => {
 });
 const topButton = document.querySelector('#top-button');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+// Clear the one-shot selector before restoring a cached page or adding new rows.
+const clearEntry = () => { delete document.documentElement.dataset.entry; };
+if (document.documentElement.dataset.entry) {
+  setTimeout(clearEntry, 600);
+  reduced.addEventListener('change', clearEntry, {once: true});
+}
+addEventListener('pagehide', () => {
+  clearEntry();
+  menu.open = false;
+});
 function scrollState() { topButton.hidden = scrollY < innerHeight; }
 scrollState();
 addEventListener('scroll', scrollState, {passive: true});
 topButton.onclick = () => scrollTo({top: 0, behavior: reduced.matches ? 'instant' : 'smooth'});
 document.addEventListener('pointerdown', e => {
   if (reduced.matches || e.button !== 0) return;
-  const el = e.target.closest('button:not(:disabled):not(.back-to-top),a.button,a.menu-row,.filters a,.nav-bar-item');
+  const el = e.target.closest('button:not(:disabled):not(.back-to-top),a.button,a.menu-row,.site-account summary,.main-nav a,.filters a,.nav-bar-item,.reviews-switch-hint');
   if (!el || el.getAttribute('aria-disabled') === 'true') return;
   const rect = el.getBoundingClientRect();
   const size = Math.max(rect.width, rect.height) * 2;
