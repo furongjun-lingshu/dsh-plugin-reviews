@@ -251,13 +251,32 @@ func (s *Site) Page(pattern string, access core.Access, title, name string, load
 			}
 		}
 		nav := []core.M{}
-		for _, n := range [][2]string{{"/plugins", "插件"}, {"/packs", "整合包"}, {"/reviews", "评测"}, {"/featured", "精选"}, {"/forum", "讨论区"}, {"/spec", "规范"}} {
-			if n[0] == "/forum" && !forum {
-				continue
-			}
+		for _, n := range [][2]string{{"/plugins", "插件"}, {"/packs", "整合包"}, {"/reviews", "评测"}} {
 			nav = append(nav, core.M{"url": n[0], "label": n[1], "active": req.URL.Path == n[0] || strings.HasPrefix(req.URL.Path, n[0]+"/")})
 		}
-		ctx := core.M{"title": title, "body": template.HTML(content.String()), "nav": nav, "styles": styles, "base": s.Prefix, "module": module, "user": r.UserID, "admin": r.Role == "admin", "returnTo": req.URL.RequestURI(), "forum": forum}
+		initial := "空"
+		if trimmed := strings.TrimSpace(r.Nickname); trimmed != "" {
+			for _, ch := range trimmed {
+				initial = strings.ToUpper(string(ch))
+				break
+			}
+		}
+		ctx := core.M{
+			"title":       title,
+			"body":        template.HTML(content.String()),
+			"nav":         nav,
+			"styles":      styles,
+			"base":        s.Prefix,
+			"module":      module,
+			"user":        r.UserID,
+			"userName":    r.Nickname,
+			"userAvatar":  r.AvatarURL,
+			"userInitial": initial,
+			"admin":       r.Role == "admin",
+			"returnTo":    req.URL.RequestURI(),
+			"forum":       forum,
+			"forumActive": req.URL.Path == "/forum" || strings.HasPrefix(req.URL.Path, "/forum/"),
+		}
 		var out bytes.Buffer
 		if err = s.Templates.ExecuteTemplate(&out, "layout", ctx); err != nil {
 			slog.Error("layout failed", "err", err)

@@ -236,7 +236,7 @@ function ensureHeadAssets(doc) {
 }
 
 function syncNavActive(pathname) {
-  for (const sel of ['.nav-bar-item', '.main-nav a']) {
+  for (const sel of ['.nav-bar-item', '.main-nav a', '.forum-fab']) {
     document.querySelectorAll(sel).forEach(a => {
       const target = new URL(a.href, location.href).pathname;
       const active = pathname === target || pathname.startsWith(target + '/');

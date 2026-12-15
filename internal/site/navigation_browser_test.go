@@ -58,7 +58,20 @@ try {
       }
     };
     const button = q('.site-account summary'), menu = q('.account-dropdown');
-    check(button.textContent.includes(path.includes('guest') ? '登录' : '我的'), 'unexpected login state');
+    if (path.includes('guest')) {
+      check(button.textContent.includes('登录') && !button.querySelector('.account-avatar'), 'unexpected guest trigger');
+    } else {
+      check(!!button.querySelector('.account-avatar') && !button.textContent.includes('我的'), 'expected avatar trigger when logged in');
+    }
+    const navLinks = [...doc.querySelectorAll('.main-nav a')].map(a => a.textContent.trim());
+    check(navLinks.join(',') === '插件,整合包,评测', 'unexpected main-nav items: ' + navLinks.join(','));
+    const fab = q('.forum-fab');
+    check(!!fab && (width > 900 ? css(fab).display !== 'none' : css(fab).display === 'none'), width + ' unexpected forum-fab visibility');
+    check(!menu.textContent.includes('浏览'), 'unexpected 浏览 subheading in menu');
+    if (!path.includes('guest')) {
+      check(!!menu.querySelector('a[href="/me"]') && menu.querySelector('a[href="/me"]').textContent.trim() === '空间', 'missing 空间 link in menu');
+      check(!menu.querySelector('a[href="/me/posts"]'), 'redundant /me/posts link still in menu');
+    }
     animation(q('.bamboo-leaf'), 'bamboo-drift');
     if (slide) animation(q('main > *'), slide);
     else if (path === '/') {

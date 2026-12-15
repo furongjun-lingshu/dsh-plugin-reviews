@@ -48,6 +48,7 @@ type Request struct {
 	App                             *App
 	DB                              *sql.DB
 	UserID, Role, Status, RequestID string
+	Nickname, AvatarURL             string
 	SessionID                       string
 	charges                         map[string]int64
 }
@@ -115,7 +116,7 @@ func (r *Request) resolve() error {
 		return err
 	}
 	now := Now()
-	err = r.DB.QueryRowContext(r.R.Context(), `SELECT s.id,u.id,u.role,u.account_status FROM user_sessions s JOIN users u ON u.id=s.user_id WHERE s.token_digest=? AND s.revoked_at IS NULL AND s.expires_at>? AND s.absolute_expires_at>? AND u.account_status='active'`, Digest(cookie.Value), now, now).Scan(&r.SessionID, &r.UserID, &r.Role, &r.Status)
+	err = r.DB.QueryRowContext(r.R.Context(), `SELECT s.id,u.id,u.role,u.account_status,coalesce(u.nickname,''),coalesce(u.avatar_url,'') FROM user_sessions s JOIN users u ON u.id=s.user_id WHERE s.token_digest=? AND s.revoked_at IS NULL AND s.expires_at>? AND s.absolute_expires_at>? AND u.account_status='active'`, Digest(cookie.Value), now, now).Scan(&r.SessionID, &r.UserID, &r.Role, &r.Status, &r.Nickname, &r.AvatarURL)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil
 	}
