@@ -161,6 +161,30 @@ function cacheKey(href) {
   return u.pathname + u.search;
 }
 
+const preloadedAssets = new Set();
+
+function preloadAssetsFromHTML(html) {
+  for (const m of html.matchAll(/<link\s+rel="stylesheet"\s+href="(\/assets\/[^"]+)"/g)) {
+    const href = m[1];
+    if (preloadedAssets.has(href) || document.head.querySelector(`link[href="${CSS.escape(href)}"]`)) continue;
+    preloadedAssets.add(href);
+    const el = document.createElement('link');
+    el.rel = 'preload';
+    el.as = 'style';
+    el.href = href;
+    document.head.append(el);
+  }
+  for (const m of html.matchAll(/<script\s+type="module"\s+src="(\/assets\/[^"]+)"/g)) {
+    const src = m[1];
+    if (src.endsWith('/site.js') || preloadedAssets.has(src) || document.head.querySelector(`link[href="${CSS.escape(src)}"],script[src="${CSS.escape(src)}"]`)) continue;
+    preloadedAssets.add(src);
+    const el = document.createElement('link');
+    el.rel = 'modulepreload';
+    el.href = src;
+    document.head.append(el);
+  }
+}
+
 function prefetch(href) {
   let u;
   try { u = new URL(href, location.href); } catch { return null; }
@@ -179,6 +203,7 @@ function prefetch(href) {
       const html = await res.text();
       if (navCache.size >= NAV_MAX) navCache.delete(navCache.keys().next().value);
       navCache.set(key, { html, at: Date.now() });
+      preloadAssetsFromHTML(html);
       return html;
     })
     .catch(() => null)
@@ -195,7 +220,7 @@ function ensureHeadAssets(doc) {
     const el = document.createElement('link');
     el.rel = 'stylesheet';
     el.href = href;
-    pending.push(new Promise(res => { el.onload = el.onerror = res; setTimeout(res, 600); }));
+    pending.push(new Promise(res => { el.onload = el.onerror = res; setTimeout(res, 250); }));
     document.head.append(el);
   }
   for (const script of doc.querySelectorAll('head script[type="module"][src]')) {
@@ -284,14 +309,14 @@ addEventListener('popstate', () => {
   else location.reload();
 });
 
-// Idle pre-warm primary tabs so first bottom-bar / top-nav tap is instant (<5ms).
+// Idle pre-warm primary tabs so first bottom-bar / top-nav tap is instant (~5ms).
 if (!navigator.connection?.saveData) {
   const warmTabs = () => {
-    const urls = ['/', '/plugins', '/packs', '/reviews'];
+    const urls = ['/', '/plugins', '/packs', '/reviews', '/featured', '/spec'];
     for (const u of urls) {
       if (u !== location.pathname) prefetch(new URL(u, location.href).href);
     }
   };
-  if ('requestIdleCallback' in window) requestIdleCallback(warmTabs, { timeout: 1200 });
-  else setTimeout(warmTabs, 300);
+  if ('requestIdleCallback' in window) requestIdleCallback(warmTabs, { timeout: 1000 });
+  else setTimeout(warmTabs, 250);
 }
