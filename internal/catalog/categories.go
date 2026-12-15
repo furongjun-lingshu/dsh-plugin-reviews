@@ -14,21 +14,98 @@ var topicFormat = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,63}$`)
 // Categories counts distinct repositories as well as packages. Hidden mappings
 // don't classify a repo for public browsing.
 func Categories(db *sql.DB) ([]M, error) {
-	rows, err := query(db, `SELECT c.slug,c.label,c.sort_order AS sortOrder,COUNT(DISTINCT r.id) AS repositoryCount,COUNT(DISTINCT p.id) AS pluginCount
- FROM plugin_categories c JOIN repositories r ON EXISTS (SELECT 1 FROM json_each(c.topics) ct JOIN json_each(r.topics) rt ON ct.value=rt.value)
- JOIN plugins p ON p.repository_id=r.id WHERE c.is_visible=1 GROUP BY c.slug ORDER BY c.sort_order,c.slug`)
+	catRows, err := db.Query(`SELECT slug,label,sort_order,coalesce(topics,'[]') FROM plugin_categories WHERE is_visible=1 ORDER BY sort_order,slug`)
 	if err != nil {
 		return nil, err
 	}
-	var n, p int
-	if err = db.QueryRow(`SELECT count(DISTINCT r.id),count(*) FROM repositories r JOIN plugins p ON p.repository_id=r.id WHERE NOT `+mapped+`)`).Scan(&n, &p); err != nil {
+	type catInfo struct {
+		slug, label       string
+		sortOrder         int64
+		repoCount, pkgCnt int64
+	}
+	var cats []catInfo
+	topicToCats := map[string][]int{}
+	for catRows.Next() {
+		var c catInfo
+		var raw string
+		if err = catRows.Scan(&c.slug, &c.label, &c.sortOrder, &raw); err != nil {
+			catRows.Close()
+			return nil, err
+		}
+		idx := len(cats)
+		cats = append(cats, c)
+		for _, t := range decodeList(raw) {
+			topicToCats[t] = append(topicToCats[t], idx)
+		}
+	}
+	if err = catRows.Close(); err != nil {
 		return nil, err
 	}
-	if p > 0 {
-		rows = append(rows, M{"slug": "__none__", "label": "未分类", "repositoryCount": n, "pluginCount": p, "sortOrder": 9999})
+	if err = catRows.Err(); err != nil {
+		return nil, err
 	}
-	for _, m := range rows {
-		m["isVisible"] = true
+
+	repoRows, err := db.Query(`SELECT coalesce(r.topics,'[]'),COUNT(p.id) FROM repositories r JOIN plugins p ON p.repository_id=r.id GROUP BY r.id`)
+	if err != nil {
+		return nil, err
+	}
+	var unmappedRepos, unmappedPlugins int64
+	seen := make([]int, len(cats))
+	stamp := 0
+	for repoRows.Next() {
+		var raw string
+		var pkgCnt int64
+		if err = repoRows.Scan(&raw, &pkgCnt); err != nil {
+			repoRows.Close()
+			return nil, err
+		}
+		stamp++
+		matchedAny := false
+		for _, t := range decodeList(raw) {
+			for _, ci := range topicToCats[t] {
+				if seen[ci] != stamp {
+					seen[ci] = stamp
+					cats[ci].repoCount++
+					cats[ci].pkgCnt += pkgCnt
+					matchedAny = true
+				}
+			}
+		}
+		if !matchedAny {
+			unmappedRepos++
+			unmappedPlugins += pkgCnt
+		}
+	}
+	if err = repoRows.Close(); err != nil {
+		return nil, err
+	}
+	if err = repoRows.Err(); err != nil {
+		return nil, err
+	}
+
+	rows := make([]M, 0, len(cats)+1)
+	for _, c := range cats {
+		if c.pkgCnt == 0 {
+			continue
+		}
+		rows = append(rows, M{
+			"slug":            c.slug,
+			"label":           c.label,
+			"sortOrder":       c.sortOrder,
+			"repositoryCount": c.repoCount,
+			"pluginCount":     c.pkgCnt,
+			"isVisible":       true,
+		})
+	}
+	if unmappedPlugins > 0 {
+		rows = append(rows, M{
+			"slug":            "__none__",
+			"label":           "未分类",
+			"repositoryCount": unmappedRepos,
+			"pluginCount":     unmappedPlugins,
+			"sortOrder":       9999,
+			"isVisible":       true,
+		})
 	}
 	return rows, nil
 }

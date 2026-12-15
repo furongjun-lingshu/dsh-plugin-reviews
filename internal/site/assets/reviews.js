@@ -20,12 +20,7 @@ function tabs(panel) {
   for (const link of panel.querySelectorAll('.reviews-switch-head [data-dir]')) {
     link.addEventListener('click', e => {
       if (!plainClick(e) || reduce.matches) return;
-      e.preventDefault();
-      const dir = link.dataset.dir;
-      try { sessionStorage.setItem(storageKey, `${dir}|${Date.now()}`); } catch {}
-      panel.classList.remove('reviews-tab-in-fwd', 'reviews-tab-in-back');
-      panel.classList.add(`reviews-tab-out-${dir}`);
-      setTimeout(() => location.assign(link.href), 120);
+      try { sessionStorage.setItem(storageKey, `${link.dataset.dir}|${Date.now()}`); } catch {}
     });
   }
 }

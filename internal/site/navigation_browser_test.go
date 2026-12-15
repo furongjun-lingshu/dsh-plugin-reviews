@@ -72,6 +72,7 @@ try {
     singleRow('.page-topbar');
     singleRow('.page-topbar-actions');
     singleRow('.section-head');
+    singleRow('.filter-group');
     if (path === '/plugins') {
       const jt = q('.pagination .page-jump-trigger');
       const jf = q('.pagination .page-jump-form');

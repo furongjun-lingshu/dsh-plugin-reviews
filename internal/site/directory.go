@@ -240,7 +240,7 @@ func directoryPlugins(r *core.Request) (any, error) {
 		{"has_reviews", "评测", [][2]string{{"", "全部"}, {"yes", "已有评测"}, {"no", "暂无评测"}}},
 		{"assessment", "档位", [][2]string{{"", "全部"}, {"quick", "已快测"}, {"standard", "已标测"}}},
 		{"security", "安全", [][2]string{{"", "全部"}, {"yes", "已安全审计"}, {"no", "未安全审计"}}},
-		{"sort", "排序", [][2]string{{"", "按资料更新时间"}, {"reviews", "按评测数"}, {"asc", "↑"}, {"desc", "↓"}}},
+		{"sort", "排序", [][2]string{{"", "资料更新"}, {"reviews", "评测数"}, {"asc", "↑"}, {"desc", "↓"}}},
 	} {
 		var links []core.M
 		for _, choice := range g.options {

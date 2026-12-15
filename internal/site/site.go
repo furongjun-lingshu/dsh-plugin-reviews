@@ -109,6 +109,9 @@ func (s *Site) asset(name string, b []byte) {
 	if strings.HasSuffix(name, ".css") {
 		typ = "text/css; charset=utf-8"
 	}
+	if name == "speculation.json" {
+		typ = "application/speculationrules+json"
+	}
 	s.App.Mux.HandleFunc("GET "+s.Prefix+name, func(w http.ResponseWriter, r *http.Request) {
 		h := w.Header()
 		h.Set("Cache-Control", "public, max-age=31536000, immutable")
@@ -236,10 +239,13 @@ func (s *Site) Page(pattern string, access core.Access, title, name string, load
 		h := w.Header()
 		h.Set("Content-Type", "text/html; charset=utf-8")
 		h.Set("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'")
+		if status == 200 && s.assets["speculation.json"] {
+			h.Set("Speculation-Rules", `"`+s.Prefix+`speculation.json"`)
+		}
 		if status == 200 && access == core.Public && req.URL.RawQuery == "" && req.Header.Get("Cookie") == "" && req.Header.Get("Authorization") == "" && h.Get("Set-Cookie") == "" {
 			switch pattern {
 			case "/", "/spec", "/plugins", "/packs", "/reviews", "/featured":
-				h.Set("Cache-Control", "public, max-age=0, s-maxage=30, must-revalidate")
+				h.Set("Cache-Control", "public, max-age=0, s-maxage=60, stale-while-revalidate=600")
 				h.Set("Vary", "Cookie, Authorization")
 				h.Del("X-Request-Id")
 				tag := fmt.Sprintf(`W/"%x"`, sha256.Sum256(out.Bytes()))

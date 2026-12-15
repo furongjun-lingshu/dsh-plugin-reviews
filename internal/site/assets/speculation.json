@@ -1,0 +1,25 @@
+{
+  "prerender": [
+    {
+      "where": {
+        "and": [
+          { "href_matches": "/*" },
+          { "selector_matches": ".nav-bar a, .main-nav a, .reviews-switch-head a" },
+          { "not": { "href_matches": "/api/*" } }
+        ]
+      },
+      "eagerness": "eager"
+    }
+  ],
+  "prefetch": [
+    {
+      "where": {
+        "and": [
+          { "href_matches": "/*" },
+          { "not": { "href_matches": "/api/*" } }
+        ]
+      },
+      "eagerness": "moderate"
+    }
+  ]
+}

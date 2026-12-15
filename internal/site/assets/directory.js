@@ -212,6 +212,7 @@ async function click(b) {
 document.addEventListener('click',event=>{
   const b=event.target.closest('button');
   if (!b || !Object.keys(b.dataset).some(k=>k.startsWith('directory')||k==='commentAction')) return;
+  if (b.dataset.directoryView) { click(b); return; }
   const group=b.closest('.comment-section .pagination,[data-pack][data-release]');
   run(group||b,()=>click(b));
 });

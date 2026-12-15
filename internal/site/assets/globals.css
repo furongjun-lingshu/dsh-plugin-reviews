@@ -2305,21 +2305,6 @@ button:not(:disabled),
   animation-delay: 0.24s;
 }
 
-/* —— 微交互：按下 / 悬停 —— */
-button,
-.button,
-.back-link,
-.filters a,
-.side-nav a {
-  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease,
-    box-shadow 0.2s ease, transform 0.12s cubic-bezier(0.2, 0.7, 0.25, 1);
-}
-button:not(:disabled):active,
-.button:active,
-.back-link:active,
-.filters a:active {
-  transform: translateY(1px) scale(0.985);
-}
 /* 列表条目 hover：给一点底色，提示"这一行可以点" */
 .item-list > .item:hover {
   background-color: color-mix(in srgb, var(--md-sys-color-primary) 5%, transparent);
@@ -2623,9 +2608,23 @@ aside h2 {
 }
 .filter-group {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 6px 8px;
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.filter-group::-webkit-scrollbar {
+  display: none;
+}
+.filter-group > * {
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 .tag.site {
   border-color: transparent;
@@ -4232,17 +4231,26 @@ input[type='search']:focus {
   .home-view-switch button {
     position: relative;
     z-index: 1;
-    height: 32px;
-    padding: 0 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 34px;
+    min-height: 0;
+    padding: 0 10px;
     border: 0;
     border-radius: var(--md-sys-shape-corner-full);
     background: transparent;
     color: var(--md-sys-color-on-surface-variant);
     font: inherit;
     font-size: 13px;
-    line-height: 32px;
+    font-weight: 500;
+    line-height: 1;
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
     transition: color var(--md-sys-motion-duration-short4) var(--md-sys-motion-easing-standard);
+  }
+  .home-view-switch button:active {
+    transform: none;
   }
   .home-view-switch button[aria-pressed='true'] {
     color: var(--md-sys-color-on-secondary-container);
