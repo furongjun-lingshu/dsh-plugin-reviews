@@ -18,7 +18,7 @@
  <h1 class="article-title">{{.title}}</h1><p class="muted">主题：{{.theme}}</p></header>
  {{with .prefaceMarkdown}}<section class="panel" aria-label="本期前言"><div class="review-body">{{md .}}</div></section>{{end}}
  <section class="panel" aria-label="本期精选插件"><h2>本期插件（{{len .items}}）</h2><ol class="featured-list cm-list">
- {{range .items}}<li class="featured-item"><span class="icon" aria-hidden="true">{{with .plugin.ownerAvatarUrl}}<img loading="lazy" alt="" src="{{.}}" referrerpolicy="no-referrer">{{else}}<span class="icon-fallback">{{.initial}}</span>{{end}}</span>
+ {{range .items}}<li class="featured-item"><span class="icon" aria-hidden="true">{{with .plugin.ownerAvatarUrl}}<img loading="lazy" alt="" src="{{avatarURL .}}" referrerpolicy="no-referrer">{{else}}<span class="icon-fallback">{{.initial}}</span>{{end}}</span>
  <div class="item-main"><div class="cm-row"><strong><a href="/plugins/{{.pluginId}}">{{or .plugin.displayName .plugin.repositoryFullName}}</a></strong><small class="muted">{{.plugin.repositoryFullName}}{{if and .plugin.pluginPath (ne .plugin.pluginPath ".")}} / {{.plugin.pluginPath}}{{end}}</small>
  {{if .plugin.isArchived}}<span class="tag warn">已归档</span>{{end}}{{if ne .plugin.availabilityState "available"}}<span class="tag warn">暂不可访问</span>{{end}}{{with .recommendedVersion}}<span class="tag">推荐版本 {{.}}</span>{{end}}</div>
  <p>{{.summary}}</p><p class="muted">推荐理由：{{.reason}}</p><div class="list-meta"><span>评分 <strong>{{.score}}</strong>/100</span><span>编辑评分</span>

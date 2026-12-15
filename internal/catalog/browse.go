@@ -31,12 +31,64 @@ const directory = `WITH stats AS (
  FROM plugins p JOIN repositories r ON r.id=p.repository_id LEFT JOIN stats s ON s.plugin_id=p.id
  LEFT JOIN plugin_field_overrides n ON n.plugin_id=p.id AND n.field_key='display_name'
  LEFT JOIN plugin_field_overrides d ON d.plugin_id=p.id AND d.field_key='description' WHERE 1=1 `
-const categoryLabels = `(SELECT json_group_array(label ORDER BY sort_order,slug) FROM plugin_categories c WHERE is_visible=1 AND EXISTS (SELECT 1 FROM json_each(c.topics) ct JOIN json_each(x.topics) rt ON rt.value=ct.value)) AS categories`
 const mapped = `EXISTS (SELECT 1 FROM plugin_categories c,json_each(c.topics) ct WHERE c.is_visible=1 AND ct.value IN (SELECT value FROM json_each(r.topics))`
+
+// attachCategories resolves visible category labels in Go memory instead of
+// running a correlated json_each subquery per row in SQLite.
+func attachCategories(db *sql.DB, items []M) error {
+	if len(items) == 0 {
+		return nil
+	}
+	rows, err := db.Query(`SELECT label,coalesce(topics,'[]') FROM plugin_categories WHERE is_visible=1 ORDER BY sort_order,slug`)
+	if err != nil {
+		return err
+	}
+	type catDef struct {
+		label  string
+		topics map[string]struct{}
+	}
+	var cats []catDef
+	for rows.Next() {
+		var label, raw string
+		if err = rows.Scan(&label, &raw); err != nil {
+			rows.Close()
+			return err
+		}
+		set := map[string]struct{}{}
+		for _, t := range decodeList(raw) {
+			set[t] = struct{}{}
+		}
+		cats = append(cats, catDef{label: label, topics: set})
+	}
+	if err = rows.Close(); err != nil {
+		return err
+	}
+	if err = rows.Err(); err != nil {
+		return err
+	}
+	for _, item := range items {
+		topics, _ := item["topics"].([]string)
+		labels := []string{}
+		if len(topics) > 0 && len(cats) > 0 {
+			for _, c := range cats {
+				for _, t := range topics {
+					if _, ok := c.topics[t]; ok {
+						labels = append(labels, c.label)
+						break
+					}
+				}
+			}
+		}
+		item["categories"] = labels
+	}
+	return nil
+}
 
 func formatPlugin(m M, detail bool) {
 	m["topics"] = decodeList(m["topics"])
-	m["categories"] = decodeList(m["categories"])
+	if _, ok := m["categories"].([]string); !ok {
+		m["categories"] = decodeList(m["categories"])
+	}
 	m["isArchived"] = m["isArchived"] == int64(1)
 	if m["securityAudit"] != nil {
 		m["securityAudit"] = m["securityAudit"] == int64(1)
@@ -59,7 +111,7 @@ func formatPlugin(m M, detail bool) {
 
 // Detail returns the public plugin DTO, including its nested source repository.
 func Detail(db *sql.DB, pluginID string) (M, error) {
-	rows, err := query(db, directory+` AND p.id=?) SELECT x.*,`+categoryLabels+` FROM matched x`, pluginID)
+	rows, err := query(db, directory+` AND p.id=?) SELECT x.* FROM matched x`, pluginID)
 	if err != nil {
 		return nil, err
 	}
@@ -67,6 +119,9 @@ func Detail(db *sql.DB, pluginID string) (M, error) {
 		return nil, missing("该插件不存在或不可访问。")
 	}
 	formatPlugin(rows[0], true)
+	if err = attachCategories(db, rows[:1]); err != nil {
+		return nil, err
+	}
 	return rows[0], nil
 }
 
@@ -166,7 +221,7 @@ func browse(db *sql.DB, q url.Values, page, size int) (M, error) {
 	// when the offset is beyond the final page.
 	offset := min(page-1, int(^uint(0)>>1)/size) * size
 	rows, err := query(db, directory+where+`), ranked AS (SELECT *,row_number() OVER(ORDER BY `+order+`) AS position FROM matched)
- SELECT totals.total,x.*,`+categoryLabels+` FROM (SELECT count(*) AS total FROM matched) totals LEFT JOIN (SELECT * FROM ranked ORDER BY position LIMIT ? OFFSET ?) x ON 1 ORDER BY x.position`, append(args, size, offset)...)
+ SELECT totals.total,x.* FROM (SELECT count(*) AS total FROM matched) totals LEFT JOIN (SELECT * FROM ranked ORDER BY position LIMIT ? OFFSET ?) x ON 1 ORDER BY x.position`, append(args, size, offset)...)
 	if err != nil {
 		return nil, err
 	}
@@ -180,6 +235,9 @@ func browse(db *sql.DB, q url.Values, page, size int) (M, error) {
 		delete(m, "position")
 		formatPlugin(m, false)
 		items = append(items, m)
+	}
+	if err = attachCategories(db, items); err != nil {
+		return nil, err
 	}
 	pages := (total + size - 1) / size
 	return M{"items": items, "page": page, "page_size": size, "total": total, "total_pages": pages, "has_previous": page > 1, "has_next": page < pages}, nil

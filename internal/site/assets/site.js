@@ -15,6 +15,7 @@ export async function api(path, method = 'GET', body) {
     Object.assign(error, { status: response.status, code: result?.error?.code, context: result?.error?.context, fields: result?.error?.fields, requestId: result?.request_id });
     throw error;
   }
+  if (method !== 'GET' && method !== 'HEAD') navCache.clear();
   return result.data;
 }
 let dismiss;
@@ -48,11 +49,12 @@ document.getElementById('logout')?.addEventListener('click', async () => {
 });
 const topButton = document.querySelector('#top-button');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-// Clear the one-shot selector before restoring a cached page or adding new rows.
+let entryTimer;
 const clearEntry = () => { delete document.documentElement.dataset.entry; };
 const scheduleClear = () => {
+  clearTimeout(entryTimer);
   if (document.documentElement.dataset.entry) {
-    setTimeout(clearEntry, 600);
+    entryTimer = setTimeout(clearEntry, 480);
     reduced.addEventListener('change', clearEntry, {once: true});
   }
 };
@@ -60,23 +62,14 @@ if (document.prerendering) document.addEventListener('prerenderingchange', sched
 else scheduleClear();
 addEventListener('pagehide', () => {
   clearEntry();
-  menu.open = false;
+  if (menu) menu.open = false;
 });
-// Instant visual highlight when tapping primary nav tabs so switching feels immediate.
-for (const sel of ['.nav-bar-item', '.main-nav a']) {
-  document.querySelectorAll(sel).forEach(link => {
-    link.addEventListener('click', e => {
-      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      if (link.href === location.href) return;
-      document.querySelectorAll(sel).forEach(other => other.classList.toggle('active', other === link));
-    });
-  });
-}
-function scrollState() { topButton.hidden = scrollY < innerHeight; }
+function scrollState() { if (topButton) topButton.hidden = scrollY < innerHeight; }
 scrollState();
 addEventListener('scroll', scrollState, {passive: true});
-topButton.onclick = () => scrollTo({top: 0, behavior: reduced.matches ? 'instant' : 'smooth'});
-// Only run ripple on explicit styled buttons (never classless buttons or segmented tabs).
+if (topButton) topButton.onclick = () => scrollTo({top: 0, behavior: reduced.matches ? 'instant' : 'smooth'});
+
+// Desktop-only subtle ripple on explicit styled controls (never touch devices or segmented tabs).
 document.addEventListener('pointerdown', e => {
   if (reduced.matches || e.button !== 0 || matchMedia('(pointer: coarse)').matches) return;
   const el = e.target.closest('button.button:not(:disabled):not(.back-to-top),a.button,a.menu-row,.main-nav a,.filters a,.reviews-switch-hint');
@@ -91,47 +84,214 @@ document.addEventListener('pointerdown', e => {
 }, {passive:true});
 
 // Click x / y pagination indicator to type a page number inline.
-document.querySelectorAll('[data-page-jump]').forEach(wrap => {
-  const trigger = wrap.querySelector('.page-jump-trigger');
-  const form = wrap.querySelector('.page-jump-form');
-  const input = form?.querySelector('input[name="page"]');
-  if (!trigger || !form || !input) return;
-  const current = parseInt(wrap.dataset.page, 10) || 1;
-  const total = parseInt(wrap.dataset.total, 10) || 1;
-  let cancelled = false;
-  let submitted = false;
-  const close = (refocus = false) => {
-    form.hidden = true;
-    trigger.hidden = false;
-    input.value = String(current);
-    if (refocus) trigger.focus();
-  };
-  const go = () => {
-    const raw = input.value.trim();
-    const target = parseInt(raw, 10);
-    if (!raw || Number.isNaN(target) || target === current) { close(); return; }
-    input.value = String(Math.min(total, Math.max(1, target)));
-    submitted = true;
-    form.submit();
-  };
-  trigger.addEventListener('click', () => {
-    cancelled = false;
-    submitted = false;
-    trigger.hidden = true;
-    form.hidden = false;
-    input.value = String(current);
-    input.focus();
-    input.select();
+function bindPageJumps(root = document) {
+  root.querySelectorAll('[data-page-jump]').forEach(wrap => {
+    if (wrap.dataset.jumpBound) return;
+    wrap.dataset.jumpBound = '1';
+    const trigger = wrap.querySelector('.page-jump-trigger');
+    const form = wrap.querySelector('.page-jump-form');
+    const input = form?.querySelector('input[name="page"]');
+    if (!trigger || !form || !input) return;
+    const current = parseInt(wrap.dataset.page, 10) || 1;
+    const total = parseInt(wrap.dataset.total, 10) || 1;
+    let cancelled = false;
+    let submitted = false;
+    const close = (refocus = false) => {
+      form.hidden = true;
+      trigger.hidden = false;
+      input.value = String(current);
+      if (refocus) trigger.focus();
+    };
+    const go = () => {
+      const raw = input.value.trim();
+      const target = parseInt(raw, 10);
+      if (!raw || Number.isNaN(target) || target === current) { close(); return; }
+      input.value = String(Math.min(total, Math.max(1, target)));
+      submitted = true;
+      const dest = new URL(form.action || location.href, location.href);
+      for (const [k, v] of new FormData(form).entries()) dest.searchParams.set(k, String(v));
+      if (canSoftNav(dest)) softNavigate(dest.href, true);
+      else form.submit();
+    };
+    trigger.addEventListener('click', () => {
+      cancelled = false;
+      submitted = false;
+      trigger.hidden = true;
+      form.hidden = false;
+      input.value = String(current);
+      input.focus();
+      input.select();
+    });
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { e.preventDefault(); cancelled = true; close(true); }
+    });
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      go();
+    });
+    input.addEventListener('blur', () => {
+      if (cancelled || submitted) { cancelled = false; return; }
+      go();
+    });
   });
-  input.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { e.preventDefault(); cancelled = true; close(true); }
-  });
-  form.addEventListener('submit', e => {
-    e.preventDefault();
-    go();
-  });
-  input.addEventListener('blur', () => {
-    if (cancelled || submitted) { cancelled = false; return; }
-    go();
-  });
+}
+bindPageJumps();
+
+// Lightweight PJAX soft navigation + prefetch cache for ~2-5ms in-site tab/page switching.
+const navCache = new Map();
+const navInflight = new Map();
+const NAV_TTL_MS = 30000;
+const NAV_MAX = 24;
+const SECTIONS = ['plugins', 'packs', 'reviews', 'featured', 'forum', 'spec'];
+let navSeq = 0;
+
+function canSoftNav(u) {
+  if (!u || u.origin !== location.origin || u.hash) return false;
+  const p = u.pathname;
+  if (p === '/' || p === '/plugins' || p === '/packs' || p === '/reviews' || p === '/featured' || p === '/spec') return true;
+  if (p.startsWith('/plugins/') && p !== '/plugins/new') return true;
+  if (p.startsWith('/reviews/') && !p.endsWith('/edit')) return true;
+  if (p.startsWith('/packs/') && !p.includes('/review/')) return true;
+  if (p.startsWith('/featured/')) return true;
+  return false;
+}
+
+function cacheKey(href) {
+  const u = new URL(href, location.href);
+  return u.pathname + u.search;
+}
+
+function prefetch(href) {
+  let u;
+  try { u = new URL(href, location.href); } catch { return null; }
+  if (!canSoftNav(u)) return null;
+  const key = cacheKey(u.href);
+  const hit = navCache.get(key);
+  if (hit && Date.now() - hit.at < NAV_TTL_MS) return Promise.resolve(hit.html);
+  if (navInflight.has(key)) return navInflight.get(key);
+  const p = fetch(u.href, { credentials: 'same-origin', headers: { 'X-DSH-Soft-Nav': '1' } })
+    .then(async res => {
+      if (!res.ok) return null;
+      const finalUrl = new URL(res.url, location.href);
+      if (!canSoftNav(finalUrl)) return null;
+      const ct = res.headers.get('content-type') || '';
+      if (!ct.includes('text/html')) return null;
+      const html = await res.text();
+      if (navCache.size >= NAV_MAX) navCache.delete(navCache.keys().next().value);
+      navCache.set(key, { html, at: Date.now() });
+      return html;
+    })
+    .catch(() => null)
+    .finally(() => { navInflight.delete(key); });
+  navInflight.set(key, p);
+  return p;
+}
+
+function ensureHeadAssets(doc) {
+  const pending = [];
+  for (const link of doc.querySelectorAll('head link[rel="stylesheet"]')) {
+    const href = link.getAttribute('href');
+    if (!href || document.head.querySelector(`link[rel="stylesheet"][href="${CSS.escape(href)}"]`)) continue;
+    const el = document.createElement('link');
+    el.rel = 'stylesheet';
+    el.href = href;
+    pending.push(new Promise(res => { el.onload = el.onerror = res; setTimeout(res, 600); }));
+    document.head.append(el);
+  }
+  for (const script of doc.querySelectorAll('head script[type="module"][src]')) {
+    const src = script.getAttribute('src');
+    if (!src || src.endsWith('/site.js') || document.head.querySelector(`script[type="module"][src="${CSS.escape(src)}"]`)) continue;
+    const el = document.createElement('script');
+    el.type = 'module';
+    el.src = src;
+    document.head.append(el);
+    pending.push(import(src).catch(() => {}));
+  }
+  return pending.length ? Promise.all(pending) : Promise.resolve();
+}
+
+function syncNavActive(pathname) {
+  for (const sel of ['.nav-bar-item', '.main-nav a']) {
+    document.querySelectorAll(sel).forEach(a => {
+      const target = new URL(a.href, location.href).pathname;
+      const active = pathname === target || pathname.startsWith(target + '/');
+      a.classList.toggle('active', active);
+      if (active) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+  }
+}
+
+async function softNavigate(href, push = true) {
+  const target = new URL(href, location.href);
+  if (!canSoftNav(target)) { location.assign(href); return; }
+  const seq = ++navSeq;
+  const fromPath = location.pathname;
+  syncNavActive(target.pathname);
+  if (menu) menu.open = false;
+
+  const html = await prefetch(target.href);
+  if (seq !== navSeq) return;
+  if (!html) { location.assign(target.href); return; }
+
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const nextMain = doc.querySelector('#main-content');
+  const curMain = document.querySelector('#main-content');
+  if (!nextMain || !curMain) { location.assign(target.href); return; }
+
+  await ensureHeadAssets(doc);
+  if (seq !== navSeq) return;
+
+  if (!reduced.matches && fromPath !== target.pathname) {
+    const from = SECTIONS.indexOf(fromPath.split('/')[1]);
+    const to = SECTIONS.indexOf(target.pathname.split('/')[1]);
+    document.documentElement.dataset.entry = from >= 0 && to >= 0 && from !== to
+      ? (to > from ? 'right' : 'left') : 'rise';
+  }
+  document.title = doc.title;
+  curMain.innerHTML = nextMain.innerHTML;
+  if (push && target.href !== location.href) history.pushState({ soft: true }, '', target.href);
+  scrollTo(0, 0);
+  scrollState();
+  scheduleClear();
+  bindPageJumps(curMain);
+  window.dispatchEvent(new CustomEvent('dsh:navigate', { detail: { pathname: target.pathname, search: target.search } }));
+}
+
+document.addEventListener('click', e => {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const link = e.target.closest('a[href]');
+  if (!link || link.target || link.hasAttribute('download') || link.dataset.noPjax !== undefined) return;
+  let u;
+  try { u = new URL(link.href, location.href); } catch { return; }
+  if (!canSoftNav(u)) return;
+  if (u.href === location.href) { e.preventDefault(); return; }
+  e.preventDefault();
+  void softNavigate(u.href, true);
 });
+
+// Pre-warm links on touchstart / pointerdown / hover so HTML is ready before click completes.
+const warmLink = e => {
+  const link = e.target.closest?.('a[href]');
+  if (link && !link.target && !link.hasAttribute('download')) prefetch(link.href);
+};
+document.addEventListener('pointerdown', warmLink, { passive: true });
+document.addEventListener('pointerenter', warmLink, { capture: true, passive: true });
+
+addEventListener('popstate', () => {
+  const u = new URL(location.href);
+  if (canSoftNav(u)) void softNavigate(u.href, false);
+  else location.reload();
+});
+
+// Idle pre-warm primary tabs so first bottom-bar / top-nav tap is instant (<5ms).
+if (!navigator.connection?.saveData) {
+  const warmTabs = () => {
+    const urls = ['/', '/plugins', '/packs', '/reviews'];
+    for (const u of urls) {
+      if (u !== location.pathname) prefetch(new URL(u, location.href).href);
+    }
+  };
+  if ('requestIdleCallback' in window) requestIdleCallback(warmTabs, { timeout: 1200 });
+  else setTimeout(warmTabs, 300);
+}

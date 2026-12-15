@@ -37,6 +37,8 @@ type Site struct {
 	Pages     map[string]core.Access
 	Prefix    string
 	assets    map[string]bool
+	cache     *pageCache
+	avatars   *avatarCache
 }
 
 func date(v any) string {
@@ -60,12 +62,12 @@ func dict(pairs ...any) (core.M, error) {
 	return m, nil
 }
 func New(a *core.App) (*Site, error) {
-	funcs := template.FuncMap{"date": date, "md": func(v string) template.HTML { return template.HTML(core.Markdown(v)) }, "dict": dict, "json": func(v any) (string, error) { b, e := json.Marshal(v); return string(b), e }}
+	funcs := template.FuncMap{"date": date, "md": func(v string) template.HTML { return template.HTML(core.Markdown(v)) }, "dict": dict, "avatarURL": avatarURL, "json": func(v any) (string, error) { b, e := json.Marshal(v); return string(b), e }}
 	tmpl, err := template.New("site").Funcs(funcs).ParseFS(files, "templates/*.html")
 	if err != nil {
 		return nil, err
 	}
-	s := &Site{App: a, Templates: tmpl, Pages: map[string]core.Access{}, assets: map[string]bool{}}
+	s := &Site{App: a, Templates: tmpl, Pages: map[string]core.Access{}, assets: map[string]bool{}, cache: newPageCache(), avatars: newAvatarCache(a.MediaDir)}
 	paths, err := fs.Glob(files, "assets/*")
 	if err != nil {
 		return nil, err
@@ -84,6 +86,7 @@ func New(a *core.App) (*Site, error) {
 		b, _ := files.ReadFile(p)
 		s.asset(path.Base(p), b)
 	}
+	s.registerAvatarProxy()
 	for _, fn := range registrars {
 		fn(s)
 	}
@@ -175,6 +178,31 @@ func (s *Site) Page(pattern string, access core.Access, title, name string, load
 		route = "/{$}"
 	}
 	s.App.Mux.HandleFunc("GET "+route, func(w http.ResponseWriter, req *http.Request) {
+		cacheable := !s.App.NoPageCache && access == core.Public && isPublicCacheablePage(pattern) && req.URL.RawQuery == "" && req.Header.Get("Cookie") == "" && req.Header.Get("Authorization") == ""
+		epoch := s.App.CacheEpoch.Load()
+		if cacheable {
+			if hit, ok := s.cache.get(pattern, epoch); ok {
+				h := w.Header()
+				h.Set("Content-Type", "text/html; charset=utf-8")
+				h.Set("Content-Security-Policy", "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'")
+				if s.assets["speculation.json"] {
+					h.Set("Speculation-Rules", `"`+s.Prefix+`speculation.json"`)
+				}
+				h.Set("Cache-Control", "public, max-age=0, s-maxage=60, stale-while-revalidate=600")
+				h.Set("Vary", "Cookie, Authorization")
+				h.Del("X-Request-Id")
+				h.Set("ETag", hit.etag)
+				if req.Header.Get("If-None-Match") == hit.etag {
+					w.WriteHeader(304)
+					return
+				}
+				w.WriteHeader(200)
+				if req.Method != "HEAD" {
+					_, _ = w.Write(hit.body)
+				}
+				return
+			}
+		}
 		r := &core.Request{R: req, W: w, App: s.App, DB: s.App.DB, RequestID: w.Header().Get("X-Request-Id")}
 		var content bytes.Buffer
 		var data any
@@ -243,13 +271,15 @@ func (s *Site) Page(pattern string, access core.Access, title, name string, load
 			h.Set("Speculation-Rules", `"`+s.Prefix+`speculation.json"`)
 		}
 		if status == 200 && access == core.Public && req.URL.RawQuery == "" && req.Header.Get("Cookie") == "" && req.Header.Get("Authorization") == "" && h.Get("Set-Cookie") == "" {
-			switch pattern {
-			case "/", "/spec", "/plugins", "/packs", "/reviews", "/featured":
+			if isPublicCacheablePage(pattern) {
 				h.Set("Cache-Control", "public, max-age=0, s-maxage=60, stale-while-revalidate=600")
 				h.Set("Vary", "Cookie, Authorization")
 				h.Del("X-Request-Id")
 				tag := fmt.Sprintf(`W/"%x"`, sha256.Sum256(out.Bytes()))
 				h.Set("ETag", tag)
+				if cacheable {
+					s.cache.set(pattern, out.Bytes(), tag, epoch)
+				}
 				if req.Header.Get("If-None-Match") == tag {
 					w.WriteHeader(304)
 					return

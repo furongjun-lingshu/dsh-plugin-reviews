@@ -13,6 +13,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+	"sync/atomic"
 
 	"github.com/google/uuid"
 	"github.com/yuin/goldmark"
@@ -29,12 +30,18 @@ const (
 )
 
 type App struct {
-	DB       *sql.DB
-	MediaDir string
-	Secure   bool
-	Mux      http.ServeMux
-	Routes   map[string]Access
+	DB          *sql.DB
+	MediaDir    string
+	Secure      bool
+	NoPageCache bool
+	Mux         http.ServeMux
+	Routes      map[string]Access
+	CacheEpoch  atomic.Uint64
 }
+
+// InvalidateCache bumps the page-cache epoch so cached anonymous HTML pages
+// rebuild cleanly on the next request.
+func (a *App) InvalidateCache() { a.CacheEpoch.Add(1) }
 type Request struct {
 	R                               *http.Request
 	W                               http.ResponseWriter
@@ -167,6 +174,9 @@ func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	h.Set("X-Request-Id", id)
 	a.Mux.ServeHTTP(w, r)
+	if r.Method != http.MethodGet && r.Method != http.MethodHead {
+		a.InvalidateCache()
+	}
 }
 
 var protection = http.NewCrossOriginProtection()
@@ -241,5 +251,5 @@ func TestApp(t interface {
 	if e = Migrate(db); e != nil {
 		t.Fatal(e)
 	}
-	return &App{DB: db, MediaDir: dir}
+	return &App{DB: db, MediaDir: dir, NoPageCache: true}
 }

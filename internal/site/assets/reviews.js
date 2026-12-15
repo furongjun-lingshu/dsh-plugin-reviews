@@ -305,7 +305,27 @@ function editor(root) {
   find('[data-dismiss]').onclick = () => { pending = null; find('[data-upload]').hidden = true; };
 }
 
-for (const panel of document.querySelectorAll('[data-reviews-panel]')) tabs(panel);
-for (const container of document.querySelectorAll('[data-review-detail]')) detail(container);
-for (const picker of document.querySelectorAll('[data-reviews-picker]')) choose(picker);
-for (const draft of document.querySelectorAll('[data-reviews-editor]')) editor(draft);
+function initReviews() {
+  for (const panel of document.querySelectorAll('[data-reviews-panel]')) {
+    if (panel.dataset.reviewsBound) continue;
+    panel.dataset.reviewsBound = '1';
+    tabs(panel);
+  }
+  for (const container of document.querySelectorAll('[data-review-detail]')) {
+    if (container.dataset.reviewsBound) continue;
+    container.dataset.reviewsBound = '1';
+    detail(container);
+  }
+  for (const picker of document.querySelectorAll('[data-reviews-picker]')) {
+    if (picker.dataset.reviewsBound) continue;
+    picker.dataset.reviewsBound = '1';
+    choose(picker);
+  }
+  for (const draft of document.querySelectorAll('[data-reviews-editor]')) {
+    if (draft.dataset.reviewsBound) continue;
+    draft.dataset.reviewsBound = '1';
+    editor(draft);
+  }
+}
+initReviews();
+window.addEventListener('dsh:navigate', initReviews);

@@ -1,6 +1,6 @@
 {{define "directory-search"}}<button type="submit" class="search-go" aria-label="{{.}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></button>{{end}}
 {{define "directory-back"}}<a href="{{.href}}" class="back-link"><span aria-hidden="true">←</span><span>{{.label}}</span></a>{{end}}
-{{define "directory-avatar"}}<span class="icon{{if eq .size 56}} icon-lg{{end}}" aria-hidden="true">{{if .item.ownerAvatarUrl}}<img src="{{.item.ownerAvatarUrl}}" alt="" width="{{.size}}" height="{{.size}}" loading="lazy" decoding="async">{{else}}{{.item.initial}}{{end}}</span>{{end}}
+{{define "directory-avatar"}}<span class="icon{{if eq .size 56}} icon-lg{{end}}" aria-hidden="true">{{if .item.ownerAvatarUrl}}<img src="{{avatarURL .item.ownerAvatarUrl}}" alt="" width="{{.size}}" height="{{.size}}" loading="lazy" decoding="async">{{else}}{{.item.initial}}{{end}}</span>{{end}}
 {{define "directory-count"}}{{if .publicReviewCount}}{{.publicReviewCount}} 篇公开评测{{else}}暂无评测{{end}}{{end}}
 {{define "directory-home"}}
 <div class="home-page">
